@@ -1,307 +1,844 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="auto">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#faf6ef">
-<meta name="description" content="Les photos de la famille, synchronisées depuis MEGA.">
+<meta name="description" content="MyPhoto — l'album photo de la famille, synchronisé depuis MEGA.">
+<meta name="theme-color" id="metaTheme" content="#f7efe2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MyPhoto">
 <title>MyPhoto — Les photos de la famille</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📸</text></svg>">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#faf6ef;color:#3d3229}
+:root{
+  --fond:#f7efe2;--fond2:#fdf8ee;--carte:#fffdf7;--encre:#33261a;--encre2:#8a7460;--trait:#e7d9c3;
+  --primaire:#c2410c;--primaire2:#9a3412;--surPrimaire:#fff;--ambre:#f59e0b;--rose:#e11d48;--teal:#0f766e;
+  --succes:#15803d;--alerte:#b45309;--danger:#dc2626;--info:#0369a1;
+  --scrim:rgba(24,14,8,.94);--ombre:0 10px 30px rgba(90,50,20,.16);--toastAction:#fbbf24;
+  --barH:58px;color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --fond:#161009;--fond2:#211812;--carte:#2a1f16;--encre:#f6ecdd;--encre2:#b39a82;--trait:#3c2e21;
+  --primaire:#fb923c;--primaire2:#fdba74;--surPrimaire:#2a1205;--ambre:#fbbf24;--rose:#fb7185;--teal:#2dd4bf;
+  --succes:#4ade80;--alerte:#fbbf24;--danger:#f87171;--info:#7dd3fc;
+  --scrim:rgba(8,5,3,.96);--ombre:0 12px 32px rgba(0,0,0,.5);--toastAction:#b45309;color-scheme:dark;
+}
+@media (prefers-color-scheme: dark){
+  :root[data-theme="auto"]{
+    --fond:#161009;--fond2:#211812;--carte:#2a1f16;--encre:#f6ecdd;--encre2:#b39a82;--trait:#3c2e21;
+    --primaire:#fb923c;--primaire2:#fdba74;--surPrimaire:#2a1205;--ambre:#fbbf24;--rose:#fb7185;--teal:#2dd4bf;
+    --succes:#4ade80;--alerte:#fbbf24;--danger:#f87171;--info:#7dd3fc;
+    --scrim:rgba(8,5,3,.96);--ombre:0 12px 32px rgba(0,0,0,.5);--toastAction:#b45309;color-scheme:dark;
+  }
+}
+*{margin:0;padding:0;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--primaire) transparent}
+[hidden]{display:none!important}
+::-webkit-scrollbar{width:10px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--primaire);border-radius:99px;border:3px solid var(--fond)}
+::-webkit-scrollbar-thumb:hover{background:var(--primaire2)}
+::selection{background:var(--primaire);color:#fff}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--fond);color:var(--encre);min-height:100vh}
 body.bloque{overflow:hidden}
-header{text-align:center;padding:34px 20px 6px}
-header .logo{font-size:46px}
-h1{font-size:29px;margin-top:4px}
-#compteur{color:#8a7a68;margin-top:4px;font-size:15px}
-#annees{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-#annees button,#filtres button{background:#fff;color:#6b5a48;border:1px solid #e4d7c3;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer}
-#annees button:hover,#filtres button:hover{background:#f3ead9}
-#souvenirs{width:calc(100% - 28px);max-width:1000px;margin:16px auto 0;padding:14px 16px;background:linear-gradient(135deg,#fff3df,#ffe9d0);border:1px solid #f0dcc0;border-radius:16px}
-#sTitre{font-weight:600;font-size:16px}
-#sSous{color:#8a7a68;font-size:13px;margin-top:2px}
-#sMini{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px}
-#sMini img{height:86px;border-radius:10px;cursor:pointer;flex:none}
-#sVoir{background:#c2410c;color:#fff;border:none;border-radius:999px;padding:8px 16px;font-size:14px;cursor:pointer;margin-top:6px}
-#filtres{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 14px 0}
-#galerie{max-width:1100px;margin:6px auto 40px;padding:0 14px}
-section.mois{margin-bottom:26px;scroll-margin-top:6px}
-section.mois h2{position:sticky;top:0;z-index:5;background:rgba(250,246,239,.93);backdrop-filter:blur(5px);padding:10px 2px;font-size:17px;color:#6b5a48;border-bottom:1px solid #eee3d3;margin-bottom:10px}
+body::after{content:"";position:fixed;inset:0;z-index:65;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E")}
+#fond{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.55}
+:root[data-theme="dark"] #fond{opacity:.4}
+@media (prefers-color-scheme: dark){:root[data-theme="auto"] #fond{opacity:.4}}
+.lueur{position:absolute;border-radius:50%;filter:blur(70px);transform:translateZ(0);animation:flotter 30s ease-in-out infinite alternate}
+.l1{width:55vmax;height:55vmax;top:-12%;left:-12%;background:radial-gradient(circle,rgba(234,88,12,.5),transparent 65%)}
+.l2{width:50vmax;height:50vmax;top:18%;right:-16%;background:radial-gradient(circle,rgba(245,158,11,.45),transparent 65%);animation-duration:36s;animation-delay:-8s}
+.l3{width:60vmax;height:60vmax;bottom:-22%;left:18%;background:radial-gradient(circle,rgba(225,29,72,.34),transparent 65%);animation-duration:42s;animation-delay:-16s}
+.l4{width:35vmax;height:35vmax;top:55%;left:-10%;background:radial-gradient(circle,rgba(15,118,110,.32),transparent 65%);animation-duration:48s;animation-delay:-24s}
+@keyframes flotter{to{transform:translate(5%,-4%) scale(1.1)}}
+.anime{opacity:0;transform:translateY(14px);animation:monte .6s cubic-bezier(.2,.7,.3,1) forwards;animation-delay:var(--d,0s)}
+@keyframes monte{to{opacity:1;transform:none}}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--primaire);outline-offset:2px}
+
+#barre{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;
+  background:var(--fond);background:color-mix(in srgb,var(--fond) 82%,transparent);
+  backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2);border-bottom:1px solid var(--trait)}
+.marque{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;color:var(--encre);text-decoration:none;letter-spacing:-.3px}
+.marque .mini{width:30px;height:30px;filter:drop-shadow(0 3px 6px rgba(124,45,18,.35))}
+.cherche{flex:1 1 220px;display:flex;align-items:center;gap:6px;background:var(--carte);border:1px solid var(--trait);border-radius:999px;padding:6px 12px;transition:border-color .15s,box-shadow .15s}
+.cherche:focus-within{border-color:var(--primaire);box-shadow:0 0 0 3px rgba(194,65,12,.15)}
+.cherche input{flex:1;min-width:0;border:0;background:transparent;font-size:15px;color:var(--encre);outline:none}
+.cherche input::placeholder{color:var(--encre2)}
+.cherche input::-webkit-search-cancel-button{display:none}
+.cherche button{border:0;background:transparent;color:var(--encre2);cursor:pointer;font-size:14px;padding:2px 4px}
+.actions{display:flex;gap:6px;align-items:center}
+.actions button{height:38px;min-width:38px;border-radius:12px;border:1px solid var(--trait);background:var(--carte);color:var(--encre);cursor:pointer;font-size:17px;transition:transform .15s,border-color .15s}
+.actions button:hover{transform:translateY(-1px);border-color:var(--primaire)}
+#btnInstall{padding:0 14px;background:var(--primaire);color:var(--surPrimaire);border:0;font-size:14px;font-weight:700}
+#horsLigne{font-size:18px}
+@media(max-width:640px){.marque span{display:none}.cherche{order:3;flex-basis:100%}}
+
+#hero{position:relative;z-index:1;text-align:center;padding:32px 16px 6px}
+#hero .grand{width:84px;height:84px;filter:drop-shadow(0 10px 22px rgba(124,45,18,.3));animation:flotte 6s ease-in-out infinite alternate}
+@keyframes flotte{to{transform:translateY(-5px) rotate(1.5deg)}}
+h1{font-size:clamp(30px,6vw,44px);letter-spacing:-.5px;margin-top:6px}
+h1 .point{color:var(--primaire)}
+.sous{color:var(--encre2);margin-top:2px;font-size:15px}
+#compteur{color:var(--encre2);margin-top:8px;font-size:15px}
+
+#souvenirs{position:relative;z-index:1;max-width:1060px;margin:18px auto 0;padding:14px 16px;border-radius:18px;border:1px solid var(--trait);
+  background:linear-gradient(120deg,rgba(245,158,11,.16),rgba(225,29,72,.14)),var(--carte);box-shadow:var(--ombre)}
+#sTitre{font-weight:700;font-size:16px}
+#sSous{color:var(--encre2);font-size:13px;margin-top:2px}
+#sMini{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 6px}
+#sMini::-webkit-scrollbar{height:6px}
+#sMini img{height:88px;border-radius:10px;cursor:pointer;flex:none;transition:transform .15s}
+#sMini img:hover{transform:scale(1.05)}
+#sVoir{background:var(--primaire);color:var(--surPrimaire);border:0;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px}
+#sVoir:hover{background:var(--primaire2)}
+
+#filtres{position:relative;z-index:1;max-width:1060px;margin:14px auto 0;padding:0 14px;display:grid;gap:8px}
+.rangee{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.rangee button{background:var(--carte);border:1px solid var(--trait);color:var(--encre2);border-radius:999px;padding:7px 13px;font-size:14px;cursor:pointer;transition:transform .15s,border-color .15s,color .15s}
+.rangee button:hover{border-color:var(--primaire);color:var(--encre);transform:translateY(-1px)}
+.rangee button.actif{background:var(--primaire);border-color:var(--primaire);color:var(--surPrimaire);font-weight:700}
+
+#galerie{position:relative;z-index:1;max-width:1100px;margin:10px auto 40px;padding:0 14px;min-height:40vh}
+section.mois{margin-bottom:26px;scroll-margin-top:calc(var(--barH) + 58px)}
+section.mois h2{position:sticky;top:var(--barH);z-index:5;display:flex;gap:10px;align-items:baseline;padding:10px 2px;font-size:17px;color:var(--encre2);
+  background:var(--fond);background:color-mix(in srgb,var(--fond) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);margin-bottom:10px}
+section.mois h2 .nb{font-size:12px;font-weight:400;opacity:.75}
 .photos{display:flex;flex-wrap:wrap;gap:8px}
 .photos::after{content:"";flex-grow:999999}
-.carte{position:relative;height:190px;max-width:100%;border-radius:12px;overflow:hidden;cursor:pointer;background:#eee3d3}
-.carte img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .15s}
-.carte:hover img{transform:scale(1.04)}
-.carte.ratee{display:flex;align-items:center;justify-content:center;font-size:30px;flex-basis:190px!important}
-#vide{text-align:center;color:#a4937f;padding:40px 10px;font-size:15px;line-height:1.7}
-footer{text-align:center;color:#a4937f;font-size:13px;padding:0 20px 34px;line-height:1.8}
-#zoom{position:fixed;inset:0;background:rgba(20,15,10,.95);display:none;flex-direction:column;align-items:center;z-index:10;padding:10px 0 14px;gap:8px}
-#zoom.ouvert{display:flex}
-#cadre{flex:1;width:100%;min-height:0;display:flex;align-items:center;justify-content:center;background:center/contain no-repeat;padding:0 8px}
-#grande{max-width:96vw;max-height:100%;border-radius:8px}
-#infos{color:#f5ede2;font-size:14px;text-align:center;padding:0 14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
-#nomPhoto{opacity:.55;font-size:12px;max-width:90vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#carte{color:#ffd9a8}
-#barre{display:flex;gap:8px;align-items:center;color:#f5ede2;font-size:14px;flex-wrap:wrap;justify-content:center;padding:0 12px}
-#barre a,#barre button{background:rgba(255,255,255,.14);color:#fff;border:none;border-radius:999px;padding:9px 15px;font-size:14px;cursor:pointer;text-decoration:none}
-#barre .actif{background:#c2410c}
-#flecheG,#flecheD{position:fixed;top:50%;transform:translateY(-50%);font-size:26px;background:rgba(255,255,255,.12);color:#fff;border:none;border-radius:50%;width:46px;height:46px;cursor:pointer;z-index:11}
+.carte{position:relative;height:190px;max-width:100%;border-radius:14px;overflow:hidden;cursor:pointer;background:var(--carte);
+  opacity:0;transform:translateY(16px) scale(.98);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.7,.3,1),box-shadow .2s}
+.carte.vu{opacity:1;transform:none}
+.carte:hover{box-shadow:var(--ombre)}
+.carte img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+.carte:hover img{transform:scale(1.05)}
+.carte.ratee{display:grid;place-items:center;font-size:30px;flex-basis:190px!important}
+.legende{position:absolute;left:0;right:0;bottom:0;padding:26px 10px 8px;display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#fff;
+  background:linear-gradient(transparent,rgba(20,10,5,.72));opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none}
+.carte:hover .legende,.carte:focus-visible .legende{opacity:1;transform:none}
+.badgeN{position:absolute;top:8px;left:8px;background:var(--ambre);color:#451a03;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}
+.coeur{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(20,10,5,.35);color:#fff;font-size:15px;cursor:pointer;
+  display:grid;place-items:center;backdrop-filter:blur(4px);opacity:0;transition:opacity .15s,transform .15s}
+.carte:hover .coeur,.coeur.aime{opacity:1}
+.coeur.aime{background:rgba(255,255,255,.92)}
+.coeur:hover{transform:scale(1.12)}
+@media (hover:none){.coeur{opacity:.85}}
+#vide{text-align:center;color:var(--encre2);padding:48px 12px;font-size:15px;line-height:1.8}
+#vide button{margin-top:12px;background:var(--primaire);color:var(--surPrimaire);border:0;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.squelette{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;padding-top:10px}
+.squelette i{display:block;aspect-ratio:1;border-radius:14px;background:linear-gradient(100deg,var(--carte) 40%,var(--trait) 50%,var(--carte) 60%);background-size:200% 100%;animation:brille 1.2s linear infinite}
+@keyframes brille{to{background-position:-200% 0}}
+footer{position:relative;z-index:1;text-align:center;color:var(--encre2);font-size:13px;padding:0 20px 40px;line-height:1.8}
+
+#zoom{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:var(--scrim);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#zoom.ouvert{display:flex;animation:fondu .2s ease}
+@keyframes fondu{from{opacity:0}}
+#zoomHaut{display:flex;align-items:center;gap:12px;padding:12px 14px;color:#f6ecdd;flex-wrap:wrap}
+#position{font-size:13px;opacity:.8}
+#datePhoto{font-size:14px;font-weight:600}
+#albumPhoto{background:rgba(255,255,255,.14);padding:4px 10px;border-radius:999px;font-size:12px}
+#fermer{margin-left:auto;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;border:0;font-size:17px;cursor:pointer}
+#fermer:hover{background:rgba(255,255,255,.25)}
+#cadre{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;margin:0 8px;background:center/contain no-repeat}
+#grande{max-width:100%;max-height:100%;border-radius:6px;user-select:none;-webkit-user-drag:none;will-change:transform;
+  transition:transform .22s ease,opacity .22s ease;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#grande.direct{transition:none}
+#chargeur{position:absolute;display:block;width:34px;height:34px;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:tourne .8s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+#flecheG,#flecheD{position:fixed;top:50%;transform:translateY(-50%);z-index:61;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;border:0;font-size:26px;cursor:pointer}
 #flecheG{left:10px}#flecheD{right:10px}
-@media(max-width:600px){
- h1{font-size:24px}
- .carte{height:150px}
- #flecheG,#flecheD{width:40px;height:40px;font-size:22px}
+#flecheG:hover,#flecheD:hover{background:rgba(255,255,255,.24)}
+#zoomBas{padding:10px 12px 14px;display:grid;gap:8px;justify-items:center;color:#f6ecdd}
+#ligneNom{display:flex;gap:10px;align-items:center}
+#nomPhoto{font-size:12px;opacity:.6;max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#zoomPct{font-size:12px;background:rgba(255,255,255,.14);padding:3px 8px;border-radius:999px}
+#btnZoomReset{font-size:12px;background:rgba(255,255,255,.14);color:#fff;border:0;padding:3px 10px;border-radius:999px;cursor:pointer}
+#barreActions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#barreActions a,#barreActions button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer;text-decoration:none}
+#barreActions a:hover,#barreActions button:hover{background:rgba(255,255,255,.24)}
+#barreActions .actif{background:var(--primaire);color:var(--surPrimaire)}
+#btnFav.aime{background:#fff;color:var(--rose)}
+#astuce{font-size:11px;opacity:.45;text-align:center;padding:0 10px}
+@media(max-width:600px){.carte{height:150px}#flecheG,#flecheD{width:40px;height:40px;font-size:22px}}
+
+#toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:80;display:grid;gap:8px;justify-items:center;pointer-events:none;width:max-content;max-width:94vw}
+.toast{pointer-events:auto;background:var(--encre);color:var(--fond);padding:10px 16px;border-radius:12px;font-size:14px;display:flex;gap:12px;align-items:center;box-shadow:var(--ombre);animation:monte .25s ease;max-width:94vw}
+.toast button{background:transparent;color:var(--toastAction);border:0;font-weight:800;cursor:pointer;font-size:14px}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+  .anime,.carte{opacity:1;transform:none}
 }
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">📸</div>
-  <h1>MyPhoto</h1>
-  <p id="compteur">Chargement des photos…</p>
-  <nav id="annees"></nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="lgFond" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ea580c"/><stop offset="1" stop-color="#7c2d12"/>
+    </linearGradient>
+    <linearGradient id="lgCiel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbbf24"/><stop offset=".6" stop-color="#fb7185"/><stop offset="1" stop-color="#e11d48"/>
+    </linearGradient>
+    <symbol id="polaroide" viewBox="0 0 96 96">
+      <rect width="96" height="96" rx="22" fill="url(#lgFond)"/>
+      <circle cx="72" cy="24" r="5" fill="#fbbf24"/>
+      <g transform="rotate(-8 48 50)">
+        <rect x="25" y="22" width="46" height="56" rx="5" fill="#fffdf7"/>
+        <rect x="30" y="27" width="36" height="36" rx="2" fill="url(#lgCiel)"/>
+        <circle cx="57" cy="36" r="5" fill="#fff7ed" opacity=".95"/>
+        <path d="M30 55 L40 44 L47 51 L55 41 L66 54 V61 a2 2 0 0 1 -2 2 H32 a2 2 0 0 1 -2 -2 Z" fill="#0f766e" opacity=".9"/>
+        <rect x="31" y="68" width="22" height="3.5" rx="1.75" fill="#d8c7ad"/>
+        <path d="M60 66.6c.9-1.6 3.4-1.2 3.4.7 0 1.5-2.1 2.9-3.4 3.7-1.3-.8-3.4-2.2-3.4-3.7 0-1.9 2.5-2.3 3.4-.7Z" fill="#e11d48"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="fond" aria-hidden="true"><i class="lueur l1"></i><i class="lueur l2"></i><i class="lueur l3"></i><i class="lueur l4"></i></div>
+
+<header id="barre">
+  <a class="marque" href="./" aria-label="MyPhoto — accueil"><svg class="mini" viewBox="0 0 96 96"><use href="#polaroide"/></svg><span>MyPhoto</span></a>
+  <div class="cherche"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Rechercher (nom, album, mois…)" autocomplete="off" aria-label="Rechercher"><button id="qX" hidden aria-label="Effacer la recherche">✕</button></div>
+  <div class="actions">
+    <span id="horsLigne" hidden title="Hors ligne — photos déjà vues disponibles">📴</span>
+    <button id="btnHasard" title="Photo au hasard" aria-label="Photo au hasard">🎲</button>
+    <button id="btnTheme" title="Thème" aria-label="Changer de thème">🌗</button>
+    <button id="btnInstall" hidden>📲 Installer</button>
+  </div>
 </header>
 
-<div id="souvenirs" hidden>
+<header id="hero">
+  <svg class="grand anime" style="--d:.05s" viewBox="0 0 96 96" role="img" aria-label="MyPhoto"><use href="#polaroide"/></svg>
+  <h1 class="anime" style="--d:.12s">MyPhoto<span class="point">.</span></h1>
+  <p class="sous anime" style="--d:.18s">L'album de la famille</p>
+  <p id="compteur" class="anime" style="--d:.24s">Chargement des photos…</p>
+</header>
+
+<div id="souvenirs" class="anime" style="--d:.3s" hidden>
   <div id="sTitre"></div>
   <div id="sSous"></div>
   <div id="sMini"></div>
   <button id="sVoir"></button>
 </div>
 
-<nav id="filtres">
-  <button id="btnCaptures" hidden></button>
-  <button id="btnQuitter" hidden>✕ Quitter les souvenirs</button>
+<nav id="filtres" class="anime" style="--d:.32s" aria-label="Filtres">
+  <div id="albums" class="rangee" hidden></div>
+  <div id="annees" class="rangee"></div>
+  <div class="rangee">
+    <button id="btnOrdre"></button>
+    <button id="btnNouvelles" hidden></button>
+    <button id="btnFavs" hidden></button>
+    <button id="btnCaptures" hidden></button>
+    <button id="btnQuitter" hidden>✕ Quitter les souvenirs</button>
+    <button id="btnReset" hidden>↺ Tout réinitialiser</button>
+  </div>
 </nav>
 
-<main id="galerie"></main>
+<main id="galerie">
+  <div class="squelette" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</main>
+<noscript><p style="text-align:center;padding:20px">Active JavaScript pour voir les photos 📷</p></noscript>
+
 <footer>Fait avec ❤️ pour la famille<br><span id="maj"></span></footer>
 
-<div id="zoom">
-  <button id="flecheG">‹</button>
-  <div id="cadre"><img id="grande" alt=""></div>
-  <button id="flecheD">›</button>
-  <div id="infos">
-    <span id="datePhoto"></span>
-    <a id="carte" hidden target="_blank" rel="noopener">📍 Voir sur la carte</a>
-    <span id="nomPhoto"></span>
-  </div>
-  <div id="barre">
+<div id="zoom" role="dialog" aria-modal="true" aria-label="Photo en grand">
+  <div id="zoomHaut">
     <span id="position"></span>
-    <a id="telecharger" target="_blank" rel="noopener">⬇ Télécharger</a>
-    <button id="btnDiapo">▶ Diaporama</button>
-    <button id="btnPlein">⛶ Plein écran</button>
-    <button id="fermer">✕ Fermer</button>
+    <span id="datePhoto"></span>
+    <span id="albumPhoto" hidden></span>
+    <button id="fermer" aria-label="Fermer">✕</button>
+  </div>
+  <button id="flecheG" aria-label="Photo précédente">‹</button>
+  <div id="cadre"><img id="grande" alt="" draggable="false"><span id="chargeur" hidden></span></div>
+  <button id="flecheD" aria-label="Photo suivante">›</button>
+  <div id="zoomBas">
+    <div id="ligneNom"><span id="nomPhoto"></span><span id="zoomPct" hidden></span><button id="btnZoomReset" hidden>1:1</button></div>
+    <div id="barreActions">
+      <button id="btnFav" aria-label="Favori">🤍</button>
+      <button id="btnPartage">📤 Partager</button>
+      <a id="telecharger" target="_blank" rel="noopener">⬇ Télécharger</a>
+      <a id="carte" hidden target="_blank" rel="noopener">📍 Carte</a>
+      <button id="btnDiapo">▶ Diaporama</button>
+      <button id="btnPlein">⛶ Plein écran</button>
+    </div>
+    <p id="astuce"></p>
   </div>
 </div>
 
+<div id="toasts" aria-live="polite"></div>
+
 <script>
+'use strict';
 // ====== RÉGLAGE : dépôt GitHub où sont publiées les Releases ======
-const DEPOT = "mikefri/PHOTOFAMILY";   // ✅ corrigé (l'ancien pointait vers un 404)
+const DEPOT = "mikefri/PHOTOFAMILY";
 // =================================================================
 
 const $ = id => document.getElementById(id);
+const ls = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
 const urlGrande = p => `https://github.com/${DEPOT}/releases/download/photos/${p.h}${p.e}`;
 const urlThumb  = p => `thumbs/${p.h}.webp`;
-const fmtMois = new Intl.DateTimeFormat("fr-FR", {month:"long", year:"numeric"});
-const fmtJour = new Intl.DateTimeFormat("fr-FR", {day:"numeric", month:"long", year:"numeric"});
-const fmtJourCourt = new Intl.DateTimeFormat("fr-FR", {day:"numeric", month:"long"});
-const maj1 = s => s.charAt(0).toUpperCase() + s.slice(1);
-const estCapture = p => /capture d.{0,2}cran|screenshot|screen[ _-]?shot/i.test(p.n || "");
-const estSouvenir = p => {
-  const t = new Date(p.d), a = new Date();
-  return t.getDate() === a.getDate() && t.getMonth() === a.getMonth() && t.getFullYear() < a.getFullYear();
+const fmtMois = new Intl.DateTimeFormat("fr-FR",{month:"long",year:"numeric"});
+const fmtJour = new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+const fmtJourCourt = new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"long"});
+const maj1 = s => s.charAt(0).toUpperCase()+s.slice(1);
+const sansAccents = s => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const estCapture = p => /capture d.{0,2}cran|screenshot|screen[ _-]?shot/i.test(p.n||"");
+const estSouvenir = p => { const t=new Date(p.d),a=new Date();
+  return t.getDate()===a.getDate() && t.getMonth()===a.getMonth() && t.getFullYear()<a.getFullYear(); };
+const avaitSW = ('serviceWorker' in navigator) && !!navigator.serviceWorker.controller;
+
+let photos=[], vue=[], i=0, souvenirs=[], nouvelles=new Set(), erreur=false;
+let favs = new Set(JSON.parse(ls.get('mp_favs')||'[]'));
+let modeSouvenirs=false, modeNew=false, modeFavs=false, albumActif=null, terme='';
+let ordre = ls.get('mp_ordre')||'desc';
+let masquerCaptures = ls.get('mp_captures')==='1';
+let minuteur=null, qTimer=null, zTimer=null, clicIgnore=0, clicFermer=null, dernierDepart=null;
+let HAUT = innerWidth<=600 ? 150 : 190;
+
+// ---------- Thème (auto / clair / sombre) ----------
+const modesTheme=['auto','clair','sombre'];
+let themeMode = ls.get('mp_theme')||'auto';
+const sombreMQ = matchMedia('(prefers-color-scheme: dark)');
+function appliquerTheme(){
+  const sombre = themeMode==='sombre' || (themeMode==='auto' && sombreMQ.matches);
+  document.documentElement.dataset.theme = themeMode==='auto' ? 'auto' : (sombre?'dark':'light');
+  $('metaTheme').content = sombre ? '#161009' : '#f7efe2';
+  $('btnTheme').textContent = themeMode==='auto' ? '🌗' : (sombre?'🌙':'☀️');
+  $('btnTheme').title = 'Thème : '+(themeMode==='auto'?'automatique':(sombre?'sombre':'clair'))+' (cliquer pour changer)';
+}
+$('btnTheme').onclick = () => {
+  themeMode = modesTheme[(modesTheme.indexOf(themeMode)+1)%3];
+  ls.set('mp_theme',themeMode); appliquerTheme();
+  toast(themeMode==='auto'?'🌗 Thème automatique':(themeMode==='sombre'?'🌙 Thème sombre':'☀️ Thème clair'));
 };
+if(sombreMQ.addEventListener) sombreMQ.addEventListener('change',()=>{ if(themeMode==='auto') appliquerTheme(); });
 
-let photos = [], vue = [], i = 0, souvenirs = [], erreur = false;
-let modeSouvenirs = false;
-let masquerCaptures = localStorage.getItem("cacherCaptures") === "1";
-let minuteur = null;
-let HAUT = innerWidth <= 600 ? 150 : 190;   // hauteur des lignes de la grille
-
-async function demarrer(){
-  try{
-    const r = await fetch("photos.json", {cache:"no-store"});
-    const j = await r.json();
-    photos = (j.photos || []).slice().sort((a,b) => b.d - a.d);
-    if (j.maj) $("maj").textContent = "Dernière synchro : " + fmtJour.format(new Date(j.maj));
-  }catch(e){ erreur = true; photos = []; }
-  souvenirs = photos.filter(estSouvenir);
-  if (souvenirs.length) construireSouvenirs();
-  rendre();
+// ---------- Toasts ----------
+function toast(msg, action, surAction, duree){
+  const t=document.createElement('div'); t.className='toast';
+  const s=document.createElement('span'); s.textContent=msg; t.appendChild(s);
+  if(action){ const b=document.createElement('button'); b.textContent=action;
+    b.onclick=()=>{ t.remove(); if(surAction) surAction(); }; t.appendChild(b); }
+  $('toasts').appendChild(t);
+  while($('toasts').children.length>3) $('toasts').firstChild.remove();
+  setTimeout(()=>{ t.style.transition='opacity .3s'; t.style.opacity='0'; setTimeout(()=>t.remove(),320); }, duree||(action?6000:3200));
 }
 
-// ---- Bandeau "Ce jour-là, il y a X ans" ----
+// ---------- Hauteur de barre (ancres sous la nav) ----------
+function majHauteurBarre(){ document.documentElement.style.setProperty('--barH', $('barre').offsetHeight+'px'); }
+if('ResizeObserver' in window) new ResizeObserver(majHauteurBarre).observe($('barre'));
+addEventListener('resize',()=>{
+  majHauteurBarre();
+  const h = innerWidth<=600 ? 150 : 190;
+  if(h!==HAUT){ HAUT=h; rendre(); }
+  if($('zoom').classList.contains('ouvert')){ borner(); appliquerZ(false); }
+});
+
+// ---------- Révélation des cartes au défilement ----------
+const revelateur = ('IntersectionObserver' in window) ? new IntersectionObserver(es=>{
+  for(const e of es) if(e.isIntersecting){ e.target.classList.add('vu'); revelateur.unobserve(e.target); }
+},{rootMargin:'120px'}) : null;
+
+// ---------- Démarrage ----------
+async function demarrer(){
+  majHauteurBarre();
+  const derniere = +ls.get('mp_derniere')||0;
+  try{
+    const r = await fetch('photos.json',{cache:'no-store'});
+    const j = await r.json();
+    photos = (j.photos||[]).slice().sort((a,b)=>b.d-a.d);
+    if(j.maj) $('maj').textContent = 'Dernière synchro : '+fmtJour.format(new Date(j.maj));
+    if(j.horsLigne) toast('📴 Hors ligne — affichage limité');
+  }catch(e){ erreur=true; photos=[]; }
+  ls.set('mp_derniere', String(Date.now()));
+  if(derniere) nouvelles = new Set(photos.filter(p=>(p.u||0)>derniere).map(p=>p.h));
+  souvenirs = photos.filter(estSouvenir);
+  if(souvenirs.length) construireSouvenirs();
+  const params = new URLSearchParams(location.search);
+  if(params.get('souvenirs')==='1'){ if(souvenirs.length) modeSouvenirs=true; else toast("Pas de souvenir aujourd'hui 📅"); }
+  const a = params.get('album');
+  if(a && photos.some(p=>p.a===a)) albumActif=a;
+  rendre();
+  if(params.get('aleatoire')==='1') hasard();
+  if(nouvelles.size) toast(`🆕 ${nouvelles.size} nouvelle${nouvelles.size>1?'s':''} photo${nouvelles.size>1?'s':''} depuis ta dernière visite`);
+}
+
+// ---------- Bandeau souvenirs ----------
 function construireSouvenirs(){
-  const a = new Date();
-  const ans = [...new Set(souvenirs.map(p => a.getFullYear() - new Date(p.d).getFullYear()))].sort((x,y) => x-y);
-  $("sTitre").textContent = "📅 Ce jour-là, le " + fmtJourCourt.format(a) + "…";
-  $("sSous").textContent = ans.map(n => `il y a ${n} an${n>1?"s":""}`).join(" · ");
-  const mini = $("sMini");
-  souvenirs.forEach(p => {
-    const img = document.createElement("img");
-    img.src = urlThumb(p); img.loading = "lazy"; img.alt = p.n || "";
-    img.title = fmtJour.format(p.d);
-    img.onclick = () => {
-      modeSouvenirs = true; rendre();
-      const idx = vue.findIndex(q => q.h === p.h);
-      if (idx >= 0) ouvrir(idx);
+  const a=new Date();
+  const ans=[...new Set(souvenirs.map(p=>a.getFullYear()-new Date(p.d).getFullYear()))].sort((x,y)=>x-y);
+  $('sTitre').textContent = '📅 Ce jour-là, le '+fmtJourCourt.format(a)+'…';
+  $('sSous').textContent = ans.map(n=>`il y a ${n} an${n>1?'s':''}`).join(' · ');
+  const mini=$('sMini');
+  souvenirs.forEach(p=>{
+    const img=document.createElement('img');
+    img.src=urlThumb(p); img.loading='lazy'; img.alt=p.n||''; img.title=fmtJour.format(p.d);
+    img.onclick=()=>{
+      modeSouvenirs=true; rendre();
+      const idx=vue.findIndex(q=>q.h===p.h);
+      if(idx>=0) ouvrir(idx); else toast('Ce souvenir est masqué par un filtre','Réinitialiser',reinitialiser);
     };
     mini.appendChild(img);
   });
-  $("sVoir").textContent = `Voir les ${souvenirs.length} souvenir${souvenirs.length>1?"s":""} →`;
-  $("sVoir").onclick = () => { modeSouvenirs = true; rendre(); scrollTo({top:0, behavior:"smooth"}); };
+  $('sVoir').textContent = `Voir les ${souvenirs.length} souvenir${souvenirs.length>1?'s':''} →`;
+  $('sVoir').onclick = ()=>{ modeSouvenirs=true; rendre(); scrollTo({top:0,behavior:'smooth'}); };
 }
 
-// ---- Galerie : timeline par mois + lignes justifiées (ratio réel) ----
+// ---------- Filtres + rendu ----------
+function baseVue(){
+  let v = photos.filter(p =>
+    (!modeSouvenirs || estSouvenir(p)) &&
+    (!modeNew || nouvelles.has(p.h)) &&
+    (!modeFavs || favs.has(p.h)) &&
+    (!albumActif || p.a===albumActif) &&
+    (!masquerCaptures || !estCapture(p))
+  );
+  if(terme){
+    const t=sansAccents(terme);
+    v = v.filter(p =>
+      sansAccents(p.n).includes(t) || sansAccents(p.a).includes(t) ||
+      sansAccents(fmtMois.format(p.d)).includes(t) || String(new Date(p.d).getFullYear()).includes(t));
+  }
+  if(ordre==='asc') v=v.slice().reverse();
+  return v;
+}
+function puce(txt, actif, clic){
+  const b=document.createElement('button'); b.textContent=txt;
+  if(actif) b.classList.add('actif'); b.onclick=clic; return b;
+}
 function rendre(){
-  vue = photos.filter(p => (!modeSouvenirs || estSouvenir(p)) && (!masquerCaptures || !estCapture(p)));
-  const g = $("galerie"); g.innerHTML = "";
+  vue = baseVue();
+  const g=$('galerie'); g.innerHTML='';
+  if(revelateur) revelateur.disconnect();
   const nbCapt = photos.filter(estCapture).length;
+  const nbFavs = photos.filter(p=>favs.has(p.h)).length;
 
-  // compteur
-  if (!photos.length) $("compteur").textContent = "";
-  else if (modeSouvenirs) $("compteur").textContent = `${vue.length} souvenir${vue.length>1?"s":""} du ${fmtJourCourt.format(new Date())}`;
-  else {
-    let t = `${photos.length} photo${photos.length>1?"s":""} de famille`;
-    if (masquerCaptures && nbCapt) t += ` · ${nbCapt} capture${nbCapt>1?"s":""} masquée${nbCapt>1?"s":""}`;
-    $("compteur").textContent = t;
+  if(!photos.length) $('compteur').textContent='';
+  else if(modeSouvenirs) $('compteur').textContent = `${vue.length} souvenir${vue.length>1?'s':''} du ${fmtJourCourt.format(new Date())}`;
+  else{
+    let t = `${vue.length} photo${vue.length>1?'s':''}`;
+    if(vue.length!==photos.length) t += ` sur ${photos.length}`;
+    $('compteur').textContent = t+' de famille';
   }
 
-  // boutons filtres + bandeau
-  $("btnCaptures").textContent = masquerCaptures ? `👀 Afficher les captures (${nbCapt})` : `🙈 Masquer les captures (${nbCapt})`;
-  $("btnCaptures").hidden = !nbCapt || modeSouvenirs;
-  $("btnQuitter").hidden = !modeSouvenirs;
-  $("souvenirs").hidden = !(souvenirs.length && !modeSouvenirs);
+  $('btnOrdre').textContent = ordre==='desc' ? '↓ Plus récentes' : '↑ Plus anciennes';
+  $('btnNouvelles').hidden = !nouvelles.size;
+  $('btnNouvelles').textContent = `🆕 ${nouvelles.size} nouvelle${nouvelles.size>1?'s':''}`;
+  $('btnNouvelles').classList.toggle('actif',modeNew);
+  $('btnFavs').hidden = !nbFavs && !modeFavs;
+  $('btnFavs').textContent = `❤️ Favoris (${nbFavs})`;
+  $('btnFavs').classList.toggle('actif',modeFavs);
+  $('btnCaptures').hidden = !nbCapt || modeSouvenirs;
+  $('btnCaptures').textContent = masquerCaptures ? `👀 Afficher les captures (${nbCapt})` : `🙈 Masquer les captures (${nbCapt})`;
+  $('btnCaptures').classList.toggle('actif',masquerCaptures);
+  $('btnQuitter').hidden = !modeSouvenirs;
+  $('btnReset').hidden = !(modeNew||modeFavs||albumActif||terme||masquerCaptures||modeSouvenirs||ordre!=='desc');
+  $('souvenirs').hidden = !(souvenirs.length && !modeSouvenirs);
 
-  // chips années → saut direct
-  const annees = [...new Set(vue.map(p => new Date(p.d).getFullYear()))];
-  const na = $("annees"); na.innerHTML = "";
-  if (annees.length > 1) annees.forEach(an => {
-    const b = document.createElement("button");
-    b.textContent = an;
-    b.onclick = () => g.querySelector(`section[data-annee="${an}"]`)?.scrollIntoView({behavior:"smooth"});
-    na.appendChild(b);
+  const albums=[...new Set(photos.map(p=>p.a).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
+  const ra=$('albums'); ra.innerHTML=''; ra.hidden = !albums.length || modeSouvenirs;
+  if(albums.length && !modeSouvenirs){
+    const comptes={}; photos.forEach(p=>{ if(p.a) comptes[p.a]=(comptes[p.a]||0)+1; });
+    ra.appendChild(puce('🗂 Tout', !albumActif, ()=>{ albumActif=null; rendre(); }));
+    albums.forEach(a=>ra.appendChild(puce(`📂 ${a} (${comptes[a]})`, albumActif===a,
+      ()=>{ albumActif = albumActif===a ? null : a; rendre(); })));
+  }
+
+  const annees=[...new Set(vue.map(p=>new Date(p.d).getFullYear()))];
+  const na=$('annees'); na.innerHTML='';
+  if(annees.length>1) annees.forEach(an=>{
+    na.appendChild(puce(String(an),false,()=>{
+      const s=g.querySelector(`section[data-annee="${an}"]`);
+      if(s) s.scrollIntoView({behavior:'smooth'});
+    }));
   });
 
-  if (!vue.length){
-    g.innerHTML = `<p id="vide">${erreur ? "Impossible de charger la galerie 😕<br>Réessaie dans un instant."
-      : photos.length ? "Rien à afficher avec ces filtres 😉"
-      : "Les photos arrivent bientôt 📷"}</p>`;
+  if(!vue.length){
+    const msg = erreur ? 'Impossible de charger la galerie 😕<br>Réessaie dans un instant.'
+      : photos.length ? 'Aucune photo ne correspond à ces filtres 😉'
+      : 'Les photos arrivent bientôt 📷<br>Ajoute des photos dans le dossier MEGA partagé.';
+    const filtreActif = modeNew||modeFavs||albumActif||terme||masquerCaptures||modeSouvenirs;
+    g.innerHTML = `<div id="vide">${msg}${photos.length&&filtreActif?'<br><button id="btnVideReset">↺ Réinitialiser les filtres</button>':''}</div>`;
+    const b=$('btnVideReset'); if(b) b.onclick=reinitialiser;
     return;
   }
 
-  let cle = null, bloc = null;
-  vue.forEach((p, idx) => {
-    const t = new Date(p.d), k = t.getFullYear() + "-" + t.getMonth();
-    if (k !== cle){
-      cle = k;
-      const s = document.createElement("section");
-      s.className = "mois"; s.dataset.annee = t.getFullYear();
-      const h = document.createElement("h2");
-      h.textContent = maj1(fmtMois.format(t));
-      bloc = document.createElement("div"); bloc.className = "photos";
+  const comptesMois={};
+  vue.forEach(p=>{ const t=new Date(p.d); const k=t.getFullYear()+'-'+t.getMonth(); comptesMois[k]=(comptesMois[k]||0)+1; });
+  let cle=null, bloc=null;
+  vue.forEach((p,idx)=>{
+    const t=new Date(p.d), k=t.getFullYear()+'-'+t.getMonth();
+    if(k!==cle){
+      cle=k;
+      const s=document.createElement('section'); s.className='mois'; s.dataset.annee=t.getFullYear();
+      const h=document.createElement('h2');
+      h.appendChild(document.createTextNode(maj1(fmtMois.format(t))));
+      const nb=document.createElement('span'); nb.className='nb';
+      nb.textContent=`${comptesMois[k]} photo${comptesMois[k]>1?'s':''}`;
+      h.appendChild(nb);
+      bloc=document.createElement('div'); bloc.className='photos';
       s.appendChild(h); s.appendChild(bloc); g.appendChild(s);
     }
-    const r = p.r || 1;   // ratio largeur/hauteur (absent des anciens JSON → carré)
-    const carte = document.createElement("div");
-    carte.className = "carte";
-    carte.style.flexGrow = (r * 100).toFixed(0);
-    carte.style.flexBasis = Math.round(r * HAUT) + "px";
-    carte.title = fmtJour.format(t);
-    const img = document.createElement("img");
-    img.loading = "lazy"; img.decoding = "async";
-    img.src = urlThumb(p); img.alt = p.n || "Photo de famille";
-    img.onerror = () => { img.remove(); carte.classList.add("ratee"); carte.textContent = "📷"; };
-    carte.onclick = () => ouvrir(idx);
-    carte.appendChild(img); bloc.appendChild(carte);
+    const r=p.r||1;
+    const carte=document.createElement('div');
+    carte.className='carte'; carte.tabIndex=0; carte.setAttribute('role','button');
+    carte.setAttribute('aria-label',(p.n||'Photo')+' — '+fmtJour.format(t));
+    carte.style.flexGrow=(r*100).toFixed(0);
+    carte.style.flexBasis=Math.round(r*HAUT)+'px';
+    const img=document.createElement('img');
+    img.loading='lazy'; img.decoding='async'; img.src=urlThumb(p); img.alt=p.n||'Photo de famille';
+    img.onerror=()=>{ carte.classList.add('ratee'); carte.textContent='📷'; };
+    carte.appendChild(img);
+    const leg=document.createElement('div'); leg.className='legende';
+    const ld=document.createElement('span'); ld.textContent=fmtJourCourt.format(t);
+    const la=document.createElement('span'); la.textContent=p.a||'';
+    leg.appendChild(ld); leg.appendChild(la); carte.appendChild(leg);
+    if(nouvelles.has(p.h)){ const b=document.createElement('div'); b.className='badgeN'; b.textContent='Nouveau'; carte.appendChild(b); }
+    const coeur=document.createElement('button');
+    coeur.className='coeur'+(favs.has(p.h)?' aime':'');
+    coeur.textContent=favs.has(p.h)?'❤️':'🤍';
+    coeur.setAttribute('aria-label',favs.has(p.h)?'Retirer des favoris':'Ajouter aux favoris');
+    coeur.onclick=e=>{ e.stopPropagation(); basculerFav(p.h); };
+    carte.appendChild(coeur);
+    carte.onclick=()=>ouvrir(idx);
+    carte.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); ouvrir(idx); } };
+    bloc.appendChild(carte);
+    if(revelateur) revelateur.observe(carte); else carte.classList.add('vu');
   });
+
+  if($('zoom').classList.contains('ouvert')){
+    if(!vue.length) fermer();
+    else{ i=Math.min(i,vue.length-1); montrer(); }
+  }
+}
+function reinitialiser(){
+  modeNew=modeFavs=modeSouvenirs=false; albumActif=null; terme='';
+  $('q').value=''; $('qX').hidden=true;
+  masquerCaptures=false; ls.set('mp_captures','0');
+  ordre='desc'; ls.set('mp_ordre','desc');
+  rendre(); toast('Filtres réinitialisés');
 }
 
-// ---- Lightbox ----
+// ---------- Favoris (avec annulation) ----------
+function basculerFav(h){
+  const avait=favs.has(h);
+  if(avait) favs.delete(h); else favs.add(h);
+  ls.set('mp_favs',JSON.stringify([...favs]));
+  rendre();
+  if(avait) toast('💔 Retiré des favoris','Annuler',()=>{
+    favs.add(h); ls.set('mp_favs',JSON.stringify([...favs])); rendre();
+  });
+  else toast('❤️ Ajouté aux favoris');
+}
+function majFav(){
+  const p=vue[i]; if(!p) return;
+  const b=$('btnFav'), aime=favs.has(p.h);
+  b.textContent=aime?'❤️':'🤍'; b.classList.toggle('aime',aime);
+  b.title=aime?'Retirer des favoris':'Ajouter aux favoris';
+}
+$('btnFav').onclick=()=>{ const p=vue[i]; if(p) basculerFav(p.h); };
+
+// ---------- Recherche / tri / filtres ----------
+$('q').addEventListener('input',()=>{
+  clearTimeout(qTimer);
+  qTimer=setTimeout(()=>{ terme=$('q').value.trim(); $('qX').hidden=!terme; rendre(); },120);
+});
+$('qX').onclick=()=>{ $('q').value=''; terme=''; $('qX').hidden=true; rendre(); $('q').focus(); };
+$('btnOrdre').onclick=()=>{ ordre = ordre==='desc'?'asc':'desc'; ls.set('mp_ordre',ordre); rendre(); };
+$('btnNouvelles').onclick=()=>{ modeNew=!modeNew; rendre(); };
+$('btnFavs').onclick=()=>{ modeFavs=!modeFavs; rendre(); };
+$('btnCaptures').onclick=()=>{ masquerCaptures=!masquerCaptures; ls.set('mp_captures',masquerCaptures?'1':'0'); rendre(); };
+$('btnQuitter').onclick=()=>{ modeSouvenirs=false; rendre(); };
+$('btnReset').onclick=reinitialiser;
+function hasard(){
+  if(!vue.length){ toast('Aucune photo à tirer au sort 🎲'); return; }
+  ouvrir(Math.floor(Math.random()*vue.length));
+}
+$('btnHasard').onclick=hasard;
+
+// ---------- Lightbox + zoom ----------
+let z={s:1,x:0,y:0};
+function appliquerZ(direct){
+  const g=$('grande');
+  g.classList.toggle('direct',!!direct);
+  g.style.transform=`translate(${z.x}px, ${z.y}px) scale(${z.s})`;
+  const zo=z.s>1.01;
+  $('zoomPct').hidden=!zo; $('btnZoomReset').hidden=!zo;
+  if(zo) $('zoomPct').textContent=Math.round(z.s*100)+' %';
+}
+function baseTaille(){ const r=$('grande').getBoundingClientRect(); return {w:(r.width/z.s)||0,h:(r.height/z.s)||0}; }
+function borner(){
+  const c=$('cadre'), t=baseTaille();
+  const mx=Math.max(0,(t.w*z.s-c.clientWidth)/2)+40;
+  const my=Math.max(0,(t.h*z.s-c.clientHeight)/2)+40;
+  z.x=Math.min(mx,Math.max(-mx,z.x)); z.y=Math.min(my,Math.max(-my,z.y));
+  if(z.s<=1.001){ z.s=1; z.x=0; z.y=0; }
+}
+function zoomVers(px,py,f,direct){
+  const ns=Math.min(6,Math.max(1,z.s*f)), k=ns/z.s;
+  z.x=px-(px-z.x)*k; z.y=py-(py-z.y)*k; z.s=ns;
+  borner(); appliquerZ(direct);
+  if(z.s>1) arreterDiapo();
+}
+function reinitZoom(){ z={s:1,x:0,y:0}; $('grande').style.opacity=''; appliquerZ(false); }
+function centreRelatif(cx,cy){ const r=$('cadre').getBoundingClientRect(); return [cx-(r.left+r.width/2), cy-(r.top+r.height/2)]; }
+$('btnZoomReset').onclick=reinitZoom;
+
 function ouvrir(idx){
-  i = idx;
-  $("zoom").classList.add("ouvert");
-  document.body.classList.add("bloque");
+  i=idx;
+  $('zoom').classList.add('ouvert');
+  document.body.classList.add('bloque');
   montrer();
 }
 function montrer(){
-  const p = vue[i];
-  $("cadre").style.backgroundImage = `url("${urlThumb(p)}")`;  // miniature visible pendant le chargement
-  $("grande").src = urlGrande(p);
-  $("grande").alt = p.n || "";
-  $("datePhoto").textContent = maj1(fmtJour.format(p.d));
-  $("nomPhoto").textContent = p.n || "";
-  const c = $("carte");
-  if (p.g){ c.hidden = false; c.href = `https://www.google.com/maps?q=${p.g[0]},${p.g[1]}`; }
-  else c.hidden = true;
-  $("telecharger").href = urlGrande(p);
-  $("position").textContent = (i+1) + " / " + vue.length;
-  [1,-1].forEach(d => {   // préchargement des voisines → navigation instantanée
-    const q = vue[(i + d + vue.length) % vue.length];
-    if (q) new Image().src = urlGrande(q);
+  const p=vue[i]; if(!p) return;
+  reinitZoom();
+  $('cadre').style.backgroundImage=`url("${urlThumb(p)}")`;
+  const g=$('grande');
+  g.dataset.secours='';
+  $('chargeur').hidden=false;
+  g.src=urlGrande(p); g.alt=p.n||'';
+  $('datePhoto').textContent=maj1(fmtJour.format(p.d));
+  $('albumPhoto').hidden=!p.a; if(p.a) $('albumPhoto').textContent='📂 '+p.a;
+  $('nomPhoto').textContent=p.n||'';
+  const c=$('carte');
+  if(p.g){ c.hidden=false; c.href=`https://www.google.com/maps?q=${p.g[0]},${p.g[1]}`; } else c.hidden=true;
+  $('telecharger').href=urlGrande(p);
+  $('position').textContent=(i+1)+' / '+vue.length;
+  majFav();
+  if(vue.length>1) [1,-1].forEach(d=>{
+    const q=vue[(i+d+vue.length)%vue.length];
+    if(q) new Image().src=urlGrande(q);
   });
 }
-function suivant(d){ if (!vue.length) return; i = (i + d + vue.length) % vue.length; montrer(); }
+$('grande').addEventListener('load',()=>{ $('chargeur').hidden=true; });
+$('grande').addEventListener('error',()=>{
+  if(!$('zoom').classList.contains('ouvert')) return;
+  const g=$('grande');
+  if(!g.dataset.secours && vue[i]){ g.dataset.secours='1'; g.src=urlThumb(vue[i]); }
+  else{ $('chargeur').hidden=true; toast('Photo introuvable 😕'); }
+});
+function suivant(d){ if(!vue.length) return; i=(i+d+vue.length)%vue.length; montrer(); }
 function fermer(){
   arreterDiapo();
-  $("zoom").classList.remove("ouvert");
-  document.body.classList.remove("bloque");
-  $("grande").removeAttribute("src");
-  $("cadre").style.backgroundImage = "";
+  $('zoom').classList.remove('ouvert');
+  document.body.classList.remove('bloque');
+  $('grande').removeAttribute('src');
+  $('cadre').style.backgroundImage='';
+  $('chargeur').hidden=true;
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
 }
+$('fermer').onclick=fermer;
+$('flecheG').onclick=()=>suivant(-1);
+$('flecheD').onclick=()=>suivant(1);
 
-// ---- Diaporama (mode TV) ----
+// Diaporama + plein écran
 function arreterDiapo(){
-  if (!minuteur) return;
-  clearInterval(minuteur); minuteur = null;
-  $("btnDiapo").textContent = "▶ Diaporama";
-  $("btnDiapo").classList.remove("actif");
+  if(!minuteur) return;
+  clearInterval(minuteur); minuteur=null;
+  $('btnDiapo').textContent='▶ Diaporama'; $('btnDiapo').classList.remove('actif');
 }
-$("btnDiapo").onclick = () => {
-  if (minuteur){ arreterDiapo(); return; }
-  $("btnDiapo").textContent = "⏸ Pause";
-  $("btnDiapo").classList.add("actif");
-  minuteur = setInterval(() => suivant(1), 4000);
+$('btnDiapo').onclick=()=>{
+  if(minuteur){ arreterDiapo(); return; }
+  $('btnDiapo').textContent='⏸ Pause'; $('btnDiapo').classList.add('actif');
+  minuteur=setInterval(()=>suivant(1),4000);
 };
-$("btnPlein").onclick = () => {
-  if (document.fullscreenElement) document.exitFullscreen();
-  else $("zoom").requestFullscreen?.();
+$('btnPlein').onclick=()=>{
+  if(document.fullscreenElement) document.exitFullscreen();
+  else $('zoom').requestFullscreen?.();
 };
-if (!$("zoom").requestFullscreen) $("btnPlein").hidden = true;   // iPhone : pas de fullscreen sur div
-
-// ---- Contrôles ----
-$("fermer").onclick = fermer;
-$("flecheG").onclick = () => suivant(-1);
-$("flecheD").onclick = () => suivant(1);
-$("zoom").addEventListener("click", e => { if (e.target === $("zoom") || e.target === $("cadre")) fermer(); });
-document.addEventListener("keydown", e => {
-  if (!$("zoom").classList.contains("ouvert")) return;
-  if (e.key === "Escape") fermer();
-  if (e.key === "ArrowLeft") suivant(-1);
-  if (e.key === "ArrowRight") suivant(1);
-  if (e.key === " "){ e.preventDefault(); suivant(1); }
-});
-let x0 = null;
-$("zoom").addEventListener("touchstart", e => x0 = e.touches[0].clientX, {passive:true});
-$("zoom").addEventListener("touchend", e => {
-  if (x0 === null) return;
-  const dx = e.changedTouches[0].clientX - x0;
-  if (Math.abs(dx) > 50) suivant(dx < 0 ? 1 : -1);
-  x0 = null;
-}, {passive:true});
-$("btnCaptures").onclick = () => {
-  masquerCaptures = !masquerCaptures;
-  localStorage.setItem("cacherCaptures", masquerCaptures ? "1" : "0");
-  rendre();
-};
-$("btnQuitter").onclick = () => { modeSouvenirs = false; rendre(); };
-addEventListener("resize", () => {
-  const h = innerWidth <= 600 ? 150 : 190;
-  if (h !== HAUT){ HAUT = h; rendre(); }
+if(!$('zoom').requestFullscreen) $('btnPlein').hidden=true;
+document.addEventListener('fullscreenchange',()=>{
+  $('btnPlein').textContent=document.fullscreenElement?'⛶ Quitter':'⛶ Plein écran';
 });
 
+// Partage : fichier image si possible, sinon lien, sinon copie
+$('btnPartage').onclick=async()=>{
+  const p=vue[i]; if(!p) return;
+  const url=urlGrande(p);
+  const titre='MyPhoto — '+(p.n||'Photo de famille');
+  const texte=maj1(fmtJour.format(p.d))+(p.a?' · '+p.a:'');
+  try{
+    if(navigator.canShare && navigator.share){
+      try{
+        const res=await fetch(url);
+        if(res.ok){
+          const blob=await res.blob();
+          const nom=(p.n||'photo').replace(/\.[a-z0-9]+$/i,'')+(p.e||'.jpg');
+          const fichier=new File([blob],nom,{type:blob.type||'image/jpeg'});
+          if(navigator.canShare({files:[fichier]})){
+            await navigator.share({files:[fichier],title:titre,text:texte}); return;
+          }
+        }
+      }catch(e){}
+    }
+    if(navigator.share){ await navigator.share({title:titre,text:texte,url}); return; }
+    throw new Error('partage indisponible');
+  }catch(e){
+    if(e && e.name==='AbortError') return;
+    try{ await navigator.clipboard.writeText(url); toast('🔗 Lien copié ✅'); }
+    catch(e2){ window.prompt('Copie le lien de la photo :',url); }
+  }
+};
+
+// Molette : zoom vers le curseur
+$('cadre').addEventListener('wheel',e=>{
+  if(!$('zoom').classList.contains('ouvert')) return;
+  e.preventDefault();
+  const [px,py]=centreRelatif(e.clientX,e.clientY);
+  zoomVers(px,py,Math.exp(-e.deltaY*0.0016),true);
+  clearTimeout(zTimer); zTimer=setTimeout(()=>appliquerZ(false),150);
+},{passive:false});
+
+// Gestes : glisser pour naviguer / déplacer, pincer pour zoomer, double-tap
+const pointeurs=new Map();
+let geste=null, pince=null, dernierTap=0, dernierTapXY=[0,0];
+const distP=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+$('cadre').addEventListener('pointerdown',e=>{
+  if(!$('zoom').classList.contains('ouvert')) return;
+  $('cadre').setPointerCapture(e.pointerId);
+  pointeurs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointeurs.size===1){
+    dernierDepart=e.target;
+    geste={x0:e.clientX,y0:e.clientY,zx:z.x,zy:z.y,dx:0,dy:0,t0:Date.now(),type:e.pointerType};
+    pince=null;
+  }else if(pointeurs.size===2){
+    const [a,b]=[...pointeurs.values()];
+    const [mx,my]=centreRelatif((a.x+b.x)/2,(a.y+b.y)/2);
+    pince={d0:distP(a,b)||1,s0:z.s,mx,my,zx:z.x,zy:z.y};
+    geste=null;
+  }
+});
+$('cadre').addEventListener('pointermove',e=>{
+  if(!pointeurs.has(e.pointerId)) return;
+  pointeurs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pince && pointeurs.size>=2){
+    const [a,b]=[...pointeurs.values()];
+    const [mx,my]=centreRelatif((a.x+b.x)/2,(a.y+b.y)/2);
+    const ns=Math.min(6,Math.max(1,pince.s0*distP(a,b)/pince.d0)), k=ns/pince.s0;
+    z.s=ns; z.x=mx-(pince.mx-pince.zx)*k; z.y=my-(pince.my-pince.zy)*k;
+    borner(); appliquerZ(true);
+    if(z.s>1) arreterDiapo();
+  }else if(geste){
+    geste.dx=e.clientX-geste.x0; geste.dy=e.clientY-geste.y0;
+    if(z.s>1){ z.x=geste.zx+geste.dx; z.y=geste.zy+geste.dy; borner(); appliquerZ(true); }
+    else{
+      const g=$('grande'); g.classList.add('direct');
+      g.style.transform=`translate(${geste.dx*0.35}px, ${geste.dy*0.25}px)`;
+      g.style.opacity=String(Math.max(.4,1-Math.abs(geste.dx)/700));
+    }
+  }
+});
+function finPointeur(e){
+  if(!pointeurs.has(e.pointerId)) return;
+  pointeurs.delete(e.pointerId);
+  if(pince){
+    clicIgnore=Date.now();
+    if(pointeurs.size===1){
+      const r=[...pointeurs.values()][0];
+      geste={x0:r.x,y0:r.y,zx:z.x,zy:z.y,dx:0,dy:0,t0:Date.now(),type:e.pointerType};
+      pince=null;
+    }else if(pointeurs.size===0){
+      pince=null;
+      if(z.s<1.05) reinitZoom(); else{ borner(); appliquerZ(false); }
+    }
+    return;
+  }
+  if(geste && pointeurs.size===0){
+    const {dx,dy,t0,type}=geste; geste=null;
+    const g=$('grande'); g.classList.remove('direct'); g.style.opacity='';
+    if(Math.abs(dx)>12||Math.abs(dy)>12) clicIgnore=Date.now();
+    if(z.s>1){ borner(); appliquerZ(false); return; }
+    g.style.transform='';
+    if(Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*1.3){ suivant(dx<0?1:-1); return; }
+    if(dy>110 && Math.abs(dy)>Math.abs(dx)*1.4){ fermer(); return; }
+    if(type==='touch' && Math.abs(dx)<12 && Math.abs(dy)<12){
+      const maintenant=Date.now();
+      if(maintenant-dernierTap<320 && Math.hypot(e.clientX-dernierTapXY[0],e.clientY-dernierTapXY[1])<40){
+        dernierTap=0; clearTimeout(clicFermer); clicIgnore=Date.now();
+        const [px,py]=centreRelatif(e.clientX,e.clientY);
+        if(z.s>1.01) reinitZoom(); else zoomVers(px,py,2.6,false);
+      }else{ dernierTap=maintenant; dernierTapXY=[e.clientX,e.clientY]; }
+    }
+  }
+}
+$('cadre').addEventListener('pointerup',finPointeur);
+$('cadre').addEventListener('pointercancel',finPointeur);
+$('cadre').addEventListener('dblclick',e=>{
+  if(matchMedia('(hover:none)').matches) return;
+  e.preventDefault(); clearTimeout(clicFermer);
+  const [px,py]=centreRelatif(e.clientX,e.clientY);
+  if(z.s>1.01) reinitZoom(); else zoomVers(px,py,2.6,false);
+});
+$('zoom').addEventListener('click',e=>{
+  if(Date.now()-clicIgnore<350) return;
+  const cible=dernierDepart||e.target;
+  if(cible===$('grande')) return;
+  if(cible===$('cadre')||cible===$('zoom')){
+    if(z.s>1.01){ reinitZoom(); return; }
+    clearTimeout(clicFermer); clicFermer=setTimeout(fermer,260);
+  }
+});
+
+// Clavier
+document.addEventListener('keydown',e=>{
+  if(!$('zoom').classList.contains('ouvert')){
+    if(e.key==='/' && document.activeElement!==$('q')){ e.preventDefault(); $('q').focus(); }
+    return;
+  }
+  if(e.key==='Escape'){ if(z.s>1.01) reinitZoom(); else fermer(); }
+  else if(e.key==='ArrowLeft') suivant(-1);
+  else if(e.key==='ArrowRight') suivant(1);
+  else if(e.key===' '){ e.preventDefault(); suivant(1); }
+  else if(e.key==='+'||e.key==='=') zoomVers(0,0,1.3,false);
+  else if(e.key==='-') zoomVers(0,0,1/1.3,false);
+  else if(e.key==='0') reinitZoom();
+});
+
+// Réseau / installation / service worker
+function majReseau(){ $('horsLigne').hidden=navigator.onLine; }
+addEventListener('offline',()=>{ majReseau(); toast('📴 Hors ligne — les photos déjà vues restent disponibles'); });
+addEventListener('online',()=>{ majReseau(); toast('✅ Connexion retrouvée'); });
+let inviteInstall=null;
+addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); inviteInstall=e; $('btnInstall').hidden=false; });
+$('btnInstall').onclick=async()=>{
+  if(!inviteInstall) return;
+  inviteInstall.prompt();
+  const r=await inviteInstall.userChoice;
+  if(r.outcome==='accepted') toast('📲 MyPhoto installé !');
+  inviteInstall=null; $('btnInstall').hidden=true;
+};
+addEventListener('appinstalled',()=>{ $('btnInstall').hidden=true; toast('📲 MyPhoto est installé'); });
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
+  navigator.serviceWorker.register('./sw.js').then(reg=>{
+    reg.addEventListener('updatefound',()=>{
+      const nw=reg.installing;
+      if(nw) nw.addEventListener('statechange',()=>{
+        if(nw.state==='installed' && navigator.serviceWorker.controller)
+          toast('✨ Mise à jour disponible','Recharger',()=>location.reload());
+      });
+    });
+  }).catch(()=>{});
+  let recharge=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!avaitSW||recharge) return;
+    recharge=true; location.reload();
+  });
+}
+
+// Init
+$('astuce').textContent = matchMedia('(hover:none)').matches
+  ? 'Pincer pour zoomer · glisser pour déplacer · taper deux fois pour agrandir · glisser vers le bas pour fermer'
+  : 'Molette pour zoomer · glisser pour déplacer · double-clic pour agrandir · Espace : suivante · / : rechercher';
+appliquerTheme();
+majReseau();
 demarrer();
 </script>
 </body>
