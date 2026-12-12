@@ -6,72 +6,101 @@
 <meta name="theme-color" content="#faf6ef">
 <title>MyPhoto — Les photos de la famille</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-         background:#faf6ef; color:#3d3229; min-height:100vh; }
-  header { text-align:center; padding:48px 20px 8px; }
-  header .logo { font-size:56px; }
-  h1 { font-size:34px; margin-top:8px; }
-  .tagline { color:#8a7a68; margin-top:6px; font-size:17px; }
-  .hint { text-align:center; color:#a4937f; font-size:14px; margin:18px 0 6px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
-          gap:20px; max-width:1000px; margin:20px auto 40px; padding:0 20px; }
-  a.card { display:block; text-decoration:none; color:inherit; background:#fff;
-           border-radius:20px; overflow:hidden; box-shadow:0 4px 14px rgba(90,70,40,.10);
-           transition:transform .15s, box-shadow .15s; }
-  a.card:hover { transform:translateY(-4px); box-shadow:0 10px 24px rgba(90,70,40,.16); }
-  .cover { height:150px; display:flex; align-items:center; justify-content:center; font-size:64px; }
-  .body { padding:16px 18px 18px; }
-  .body h2 { font-size:20px; }
-  .body p { color:#8a7a68; font-size:14px; margin-top:4px; }
-  .btn { display:inline-block; margin-top:12px; background:#3d3229; color:#fff;
-         padding:9px 16px; border-radius:999px; font-size:14px; font-weight:600; }
-  footer { text-align:center; padding:10px 20px 40px; color:#a4937f; font-size:13px; line-height:1.6; }
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#faf6ef;color:#3d3229}
+header{text-align:center;padding:36px 20px 10px}
+header .logo{font-size:48px}
+h1{font-size:30px;margin-top:6px}
+#compteur{color:#8a7a68;margin-top:4px;font-size:15px}
+#galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-width:1000px;margin:18px auto 50px;padding:0 14px}
+#galerie img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;cursor:pointer;display:block;background:#eee3d3;transition:transform .15s}
+#galerie img:hover{transform:scale(1.03)}
+#vide{grid-column:1/-1;text-align:center;color:#a4937f;padding:40px 10px;font-size:15px;line-height:1.7}
+#zoom{position:fixed;inset:0;background:rgba(20,15,10,.94);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:10}
+#zoom.ouvert{display:flex}
+#zoom img{max-width:94vw;max-height:80vh;border-radius:8px}
+#barre{display:flex;gap:10px;align-items:center;margin-top:14px;color:#f5ede2;font-size:14px;flex-wrap:wrap;justify-content:center;padding:0 12px}
+#barre a,#barre button{background:rgba(255,255,255,.14);color:#fff;border:none;border-radius:999px;padding:9px 16px;font-size:15px;cursor:pointer;text-decoration:none}
+#flecheG,#flecheD{position:fixed;top:50%;transform:translateY(-50%);font-size:26px;background:rgba(255,255,255,.12);color:#fff;border:none;border-radius:50%;width:46px;height:46px;cursor:pointer}
+#flecheG{left:10px}#flecheD{right:10px}
+footer{text-align:center;color:#a4937f;font-size:13px;padding:0 20px 34px}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">📸</div>
   <h1>MyPhoto</h1>
-  <p class="tagline">Les photos de la famille, au même endroit</p>
+  <p id="compteur">Chargement des photos…</p>
 </header>
-<p class="hint">Touchez un album pour voir les photos 👇</p>
-<main class="grid" id="grid"></main>
-<footer>Vous pouvez regarder et télécharger les photos librement.<br>Fait avec ❤️ pour la famille</footer>
+<main id="galerie"></main>
+<footer>Fait avec ❤️ pour la famille</footer>
+
+<div id="zoom">
+  <button id="flecheG">‹</button>
+  <img id="grande" alt="">
+  <button id="flecheD">›</button>
+  <div id="barre">
+    <span id="position"></span>
+    <a id="telecharger" target="_blank" rel="noopener">⬇ Télécharger</a>
+    <button id="fermer">✕ Fermer</button>
+  </div>
+</div>
 
 <script>
-// ==========================================================
-// VOS ALBUMS — pour en ajouter un, copiez un bloc { ... }
-// ==========================================================
-const ALBUMS = [
-  {
-    titre: "MY PHOTO",
-    desc: "Notre album de famille",
-    emoji: "👨‍👩‍👧‍👦",
-    couleurs: ["#fbd786", "#f7797d"],
-    lien: "https://mega.nz/collection/bF8G3YQB#7pU-wMU1hEzPBxNstNiJqw"
-  },
-  // Exemple pour plus tard (enlevez les // et remplissez) :
-  // { titre:"Vacances 2026", desc:"La mer et les enfants", emoji:"🏖️",
-  //   couleurs:["#89f7fe","#66a6ff"], lien:"COLLEZ_ICI_LE_NOUVEAU_LIEN" },
-];
+// ====== RÉGLAGE : votre compte GitHub / nom du dépôt ======
+const DEPOT = "mikefri-studio/myphoto";
+// =========================================================
 
-const grid = document.getElementById("grid");
-for (const a of ALBUMS) {
-  const carte = document.createElement("a");
-  carte.className = "card";
-  carte.href = a.lien;
-  carte.target = "_blank";
-  carte.rel = "noopener";
-  carte.innerHTML = `
-    <div class="cover" style="background:linear-gradient(135deg,${a.couleurs[0]},${a.couleurs[1]})">${a.emoji}</div>
-    <div class="body">
-      <h2>${a.titre}</h2>
-      <p>${a.desc}</p>
-      <span class="btn">Voir les photos →</span>
-    </div>`;
-  grid.appendChild(carte);
+let photos = [], i = 0;
+const $ = id => document.getElementById(id);
+const urlGrande = p => `https://github.com/${DEPOT}/releases/download/photos/${p.h}${p.e}`;
+
+async function demarrer(){
+  try{
+    const r = await fetch("photos.json", {cache:"no-store"});
+    photos = (await r.json()).photos || [];
+  }catch(e){ photos = []; }
+  const g = $("galerie");
+  if(!photos.length){
+    $("compteur").textContent = "";
+    g.innerHTML = `<p id="vide">Les photos arrivent bientôt 📷</p>`;
+    return;
+  }
+  $("compteur").textContent = photos.length + " photo" + (photos.length>1?"s":"") + " de famille";
+  photos.forEach((p, idx) => {
+    const img = document.createElement("img");
+    img.src = `thumbs/${p.h}.webp`;
+    img.loading = "lazy";
+    img.alt = p.n;
+    img.onclick = () => { i = idx; montrer(); $("zoom").classList.add("ouvert"); };
+    g.appendChild(img);
+  });
 }
+function montrer(){
+  const p = photos[i];
+  $("grande").src = urlGrande(p);
+  $("telecharger").href = urlGrande(p);
+  $("position").textContent = (i+1) + " / " + photos.length;
+}
+function suivant(d){ i = (i + d + photos.length) % photos.length; montrer(); }
+$("fermer").onclick = () => $("zoom").classList.remove("ouvert");
+$("flecheG").onclick = () => suivant(-1);
+$("flecheD").onclick = () => suivant(1);
+document.addEventListener("keydown", e => {
+  if(!$("zoom").classList.contains("ouvert")) return;
+  if(e.key==="Escape") $("zoom").classList.remove("ouvert");
+  if(e.key==="ArrowLeft") suivant(-1);
+  if(e.key==="ArrowRight") suivant(1);
+});
+let x0 = null;
+$("zoom").addEventListener("touchstart", e => x0 = e.touches[0].clientX);
+$("zoom").addEventListener("touchend", e => {
+  if(x0===null) return;
+  const dx = e.changedTouches[0].clientX - x0;
+  if(Math.abs(dx) > 50) suivant(dx < 0 ? 1 : -1);
+  x0 = null;
+});
+demarrer();
 </script>
 </body>
 </html>
