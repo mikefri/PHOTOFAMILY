@@ -1,8 +1,9 @@
 name: Sync photos MEGA
+
 on:
-  workflow_dispatch:
+  workflow_dispatch:          # bouton manuel "Run workflow"
   schedule:
-    - cron: '0 */6 * * *'     # toutes les 6 heures
+    - cron: '0 */6 * * *'     # toutes les 6 heures (les envois famille arrivent vite)
 
 permissions:
   contents: write
@@ -16,16 +17,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+      - name: Installer Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
 
-      - run: npm init -y && npm i megajs sharp exifr
+      - name: Installer les dépendances
+        run: npm init -y && npm i megajs sharp exifr
 
-      - run: node sync.mjs
+      - name: Synchroniser MEGA + envois famille
+        run: node sync.mjs
         env:
-          MEGA_LINK: ${{ secrets.MEGA_LINK }}   # facultatif désormais
+          MEGA_LINK: ${{ secrets.MEGA_LINK }}   # facultatif depuis la v4
 
       - name: Publier les photos complètes (Release)
         env:
@@ -59,12 +65,15 @@ jobs:
             await sharp(svg).resize(180, 180).png().toFile('icons/apple-touch-icon.png');
             console.log('🎨 Icônes PWA générées');
             "
+          else
+            echo "ℹ️ icon.svg absent — icônes non régénérées"
           fi
 
       - name: Enregistrer la galerie
         run: |
           git config user.name "myphoto-bot"
           git config user.email "actions@users.noreply.github.com"
+          mkdir -p uploads                      # ← corrige le "pathspec 'uploads' did not match"
           git add -A photos.json thumbs icons uploads
           git commit -m "Sync photos" || echo "Rien de nouveau"
           git pull --rebase --autostash origin main || true
