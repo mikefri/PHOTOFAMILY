@@ -8,13 +8,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: sync-photos          # jamais 2 synchros en même temps
+  group: sync-photos
   cancel-in-progress: false
 
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 30       # évite de bloquer si MEGA répond mal
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -38,7 +38,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Liste des fichiers attendus d'après photos.json (handle + extension)
           attendus=$(jq -r '.photos[] | .h + .e' photos.json | sort)
           gh release view photos --json assets -q '.assets[].name' | sort | while read -r nom; do
             if ! printf '%s\n' "$attendus" | grep -Fxq "$nom"; then
@@ -47,10 +46,25 @@ jobs:
             fi
           done
 
+      - name: Générer les icônes PWA
+        run: |
+          if [ -f icon.svg ]; then
+            node --input-type=module -e "
+            import sharp from 'sharp';
+            import fs from 'node:fs';
+            fs.mkdirSync('icons', { recursive: true });
+            const svg = fs.readFileSync('icon.svg');
+            await sharp(svg).resize(192, 192).png().toFile('icons/icon-192.png');
+            await sharp(svg).resize(512, 512).png().toFile('icons/icon-512.png');
+            await sharp(svg).resize(180, 180).png().toFile('icons/apple-touch-icon.png');
+            console.log('🎨 Icônes PWA générées');
+            "
+          fi
+
       - name: Enregistrer la galerie
         run: |
           git config user.name "myphoto-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add photos.json thumbs
+          git add -A photos.json thumbs icons
           git commit -m "Sync photos" || echo "Rien de nouveau"
           git push
