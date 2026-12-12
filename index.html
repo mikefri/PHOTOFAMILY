@@ -647,6 +647,28 @@ async function demarrer(){
     S.photos=[...vus.values()].sort((a,b)=>b.d-a.d||b.u-a.u);
     S.demo=false; $('bandeauDemo').hidden=true; $('lienDemo').textContent='✨ Mode démo';
     if(j.maj) $('maj').textContent='Dernière synchro : '+maj1(fmtJour.format(new Date(j.maj)));
+        // État MEGA visible (diagnostic intégré)
+    const m = j.mega;
+    let etatMega = null;
+    if (m) {
+      if (!m.configure) etatMega = { txt: '⚠️ MEGA non configuré — ajoute le secret MEGA_LINK dans les paramètres du dépôt pour importer tes photos.', cls: 'warn' };
+      else if (!m.ok) etatMega = { txt: '❌ MEGA inaccessible : ' + (m.erreur || 'erreur inconnue') + '. Vérifie le lien de partage.', cls: 'err' };
+      else if (m.images === 0) etatMega = { txt: '📂 MEGA connecté mais aucune image trouvée dans le dossier partagé.', cls: 'warn' };
+      else etatMega = { txt: '✅ MEGA connecté — ' + m.images + ' image(s) dans le dossier partagé.', cls: 'ok' };
+    }
+    let bandeau = $('etatMega');
+    if (!bandeau) {
+      bandeau = document.createElement('div');
+      bandeau.id = 'etatMega';
+      bandeau.style.cssText = 'position:relative;z-index:1;max-width:1060px;margin:14px auto 0;padding:11px 16px;border-radius:12px;font-size:14px;line-height:1.5;border:1px solid var(--trait);background:var(--carte)';
+      $('hero').after(bandeau);
+    }
+    if (etatMega) {
+      bandeau.hidden = false;
+      bandeau.textContent = etatMega.txt;
+      bandeau.style.borderColor = etatMega.cls === 'ok' ? 'var(--succes)' : etatMega.cls === 'err' ? 'var(--danger)' : 'var(--ambre)';
+      bandeau.style.color = etatMega.cls === 'ok' ? 'var(--succes)' : etatMega.cls === 'err' ? 'var(--danger)' : 'var(--alerte)';
+    } else bandeau.hidden = true;
     ls.set('mp_derniere',String(Date.now()));
     if(j.horsLigne) toast('📴 Hors ligne — affichage limité aux photos déjà vues');
   }catch(e){ S.erreur=true; S.photos=[]; }
