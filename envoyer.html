@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Envoyer des photos dans l'album de la famille — sans compte, en toute simplicité.">
+<meta name="theme-color" id="metaTheme" content="#f7efe2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MyPhoto">
+<title>Envoyer des photos — MyPhoto</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📸</text></svg>">
+<style>
+:root{
+  --fond:#f7efe2;--fond2:#fdf8ee;--carte:#fffdf7;--encre:#33261a;--encre2:#8a7460;--trait:#e7d9c3;
+  --primaire:#c2410c;--primaire2:#9a3412;--surPrimaire:#fff;--ambre:#f59e0b;--rose:#e11d48;--teal:#0f766e;
+  --succes:#15803d;--alerte:#b45309;--danger:#dc2626;--info:#0369a1;
+  --ombre:0 10px 30px rgba(90,50,20,.16);--toastAction:#fbbf24;--barH:58px;color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --fond:#161009;--fond2:#211812;--carte:#2a1f16;--encre:#f6ecdd;--encre2:#b39a82;--trait:#3c2e21;
+  --primaire:#fb923c;--primaire2:#fdba74;--surPrimaire:#2a1205;--ambre:#fbbf24;--rose:#fb7185;--teal:#2dd4bf;
+  --succes:#4ade80;--alerte:#fbbf24;--danger:#f87171;--info:#7dd3fc;
+  --ombre:0 12px 32px rgba(0,0,0,.5);--toastAction:#b45309;color-scheme:dark;
+}
+@media (prefers-color-scheme: dark){
+  :root[data-theme="auto"]{
+    --fond:#161009;--fond2:#211812;--carte:#2a1f16;--encre:#f6ecdd;--encre2:#b39a82;--trait:#3c2e21;
+    --primaire:#fb923c;--primaire2:#fdba74;--surPrimaire:#2a1205;--ambre:#fbbf24;--rose:#fb7185;--teal:#2dd4bf;
+    --succes:#4ade80;--alerte:#fbbf24;--danger:#f87171;--info:#7dd3fc;
+    --ombre:0 12px 32px rgba(0,0,0,.5);--toastAction:#b45309;color-scheme:dark;
+  }
+}
+*{margin:0;padding:0;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--primaire) transparent}
+[hidden]{display:none!important}
+::-webkit-scrollbar{width:10px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--primaire);border-radius:99px;border:3px solid var(--fond)}
+::-webkit-scrollbar-thumb:hover{background:var(--primaire2)}
+::selection{background:var(--primaire);color:#fff}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--fond);color:var(--encre);min-height:100vh}
+body::after{content:"";position:fixed;inset:0;z-index:65;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E")}
+#fond{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.55}
+:root[data-theme="dark"] #fond{opacity:.4}
+@media (prefers-color-scheme: dark){:root[data-theme="auto"] #fond{opacity:.4}}
+.lueur{position:absolute;border-radius:50%;filter:blur(70px);animation:flotter 30s ease-in-out infinite alternate}
+.l1{width:55vmax;height:55vmax;top:-12%;left:-12%;background:radial-gradient(circle,rgba(234,88,12,.5),transparent 65%)}
+.l2{width:50vmax;height:50vmax;top:18%;right:-16%;background:radial-gradient(circle,rgba(245,158,11,.45),transparent 65%);animation-duration:36s;animation-delay:-8s}
+.l3{width:60vmax;height:60vmax;bottom:-22%;left:18%;background:radial-gradient(circle,rgba(225,29,72,.34),transparent 65%);animation-duration:42s;animation-delay:-16s}
+.l4{width:35vmax;height:35vmax;top:55%;left:-10%;background:radial-gradient(circle,rgba(15,118,110,.32),transparent 65%);animation-duration:48s;animation-delay:-24s}
+@keyframes flotter{to{transform:translate(5%,-4%) scale(1.1)}}
+@keyframes monte{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes flotte{to{transform:translateY(-5px) rotate(1.5deg)}}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--primaire);outline-offset:2px}
+
+#barre{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;
+  background:color-mix(in srgb,var(--fond) 82%,transparent);backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2);border-bottom:1px solid var(--trait)}
+.marque{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;color:var(--encre);text-decoration:none;letter-spacing:-.3px}
+.marque .mini{width:30px;height:30px;filter:drop-shadow(0 3px 6px rgba(124,45,18,.35))}
+.suivre{flex:1}
+.chipCo{display:flex;align-items:center;gap:7px;background:var(--carte);border:1px solid var(--trait);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--encre2);max-width:46vw}
+.chipCo .point{width:8px;height:8px;border-radius:50%;background:var(--encre2);flex:none}
+.chipCo.ok{color:var(--encre)}
+.chipCo.ok .point{background:var(--succes);box-shadow:0 0 0 3px color-mix(in srgb,var(--succes) 25%,transparent)}
+.chipCo.ko .point{background:var(--danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 25%,transparent)}
+#chipTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#barre .outil{height:38px;min-width:38px;border-radius:12px;border:1px solid var(--trait);background:var(--carte);color:var(--encre);cursor:pointer;font-size:16px;text-decoration:none;display:inline-grid;place-items:center;padding:0 10px;transition:transform .15s,border-color .15s}
+#barre .outil:hover{transform:translateY(-1px);border-color:var(--primaire)}
+#horsLigne{font-size:18px}
+@media(max-width:640px){.marque span{display:none}.chipCo{max-width:38vw}}
+
+#hero{position:relative;z-index:1;text-align:center;padding:26px 16px 4px}
+#hero .grand{width:64px;height:64px;filter:drop-shadow(0 8px 18px rgba(124,45,18,.3));animation:flotte 6s ease-in-out infinite alternate}
+h1{font-size:clamp(26px,5vw,36px);letter-spacing:-.5px;margin-top:4px}
+h1 .point{color:var(--primaire)}
+.sous{color:var(--encre2);margin-top:4px;font-size:14px}
+
+#page{position:relative;z-index:1;display:grid;grid-template-columns:340px 1fr;gap:18px;max-width:1100px;margin:18px auto 60px;padding:0 14px;align-items:start}
+@media(max-width:860px){#page{grid-template-columns:1fr}}
+#colonne{display:grid;gap:14px;position:sticky;top:calc(var(--barH) + 12px)}
+@media(max-width:860px){#colonne{position:static}}
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(90,50,20,.08);animation:monte .5s ease backwards}
+.carte h2{font-size:16px;margin-bottom:12px;display:flex;align-items:center}
+.num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--primaire),var(--rose));color:#fff;font-size:13px;font-weight:800;margin-right:9px;flex:none;transition:background .3s}
+.num.fait{background:linear-gradient(135deg,var(--succes),var(--teal))}
+.champ{display:grid;gap:5px;margin-bottom:10px}
+.champ label{font-size:13px;font-weight:600;color:var(--encre2)}
+input{width:100%;background:var(--fond2);border:1px solid var(--trait);border-radius:10px;padding:10px 12px;font-size:15px;color:var(--encre);outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus{border-color:var(--primaire);box-shadow:0 0 0 3px rgba(194,65,12,.15)}
+input:disabled{opacity:.55}
+.bouton{background:var(--primaire);color:var(--surPrimaire);border:0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;transition:transform .15s,filter .15s}
+.bouton:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.06)}
+.bouton:disabled{opacity:.5;cursor:not-allowed}
+.bouton.secondaire{background:var(--fond2);color:var(--encre);border:1px solid var(--trait)}
+.bouton.large{width:100%;padding:12px}
+.alerte{background:color-mix(in srgb,var(--danger) 12%,var(--carte));border:1px solid color-mix(in srgb,var(--danger) 40%,var(--trait));color:var(--danger);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px;line-height:1.5}
+.alerte.info{background:color-mix(in srgb,var(--info) 10%,var(--carte));border-color:color-mix(in srgb,var(--info) 35%,var(--trait));color:var(--info)}
+.note{font-size:12px;color:var(--encre2);line-height:1.6;margin-top:10px}
+#codeLigne{display:flex;gap:8px}
+#codeLigne input{flex:1;min-width:0;letter-spacing:1px}
+#verifier{flex:none}
+#codeEtat{font-size:13px;margin-top:8px;min-height:18px}
+#codeEtat.ok{color:var(--succes);font-weight:700}
+#codeEtat.ko{color:var(--danger);font-weight:700}
+#albumApercu{font-size:12px;color:var(--encre2);margin-top:6px;line-height:1.5}
+#aide{margin-top:12px;font-size:13px;color:var(--encre2)}
+#aide summary{cursor:pointer;font-weight:600;color:var(--encre)}
+#aide ol{margin:8px 0 0 18px;line-height:1.7}
+
+#zone{position:relative;display:grid;place-items:center;align-content:center;gap:6px;text-align:center;padding:34px 18px;border:2px dashed var(--encre2);border-radius:18px;background:var(--carte);cursor:pointer;transition:border-color .2s,background .2s,transform .2s;min-height:230px;animation:monte .5s ease backwards}
+#zone:hover{border-color:var(--primaire);background:color-mix(in srgb,var(--ambre) 10%,var(--carte));transform:scale(1.005)}
+#zone .appareil{font-size:44px;animation:flotte 5s ease-in-out infinite alternate}
+#zone .titre{font-size:18px;font-weight:800}
+#zone .ou{font-size:14px;color:var(--encre2)}
+#zone .formats{font-size:12px;color:var(--encre2);margin-top:6px}
+#zone.flash::after{content:"";position:absolute;inset:0;background:#fff;opacity:.7;animation:flash .35s ease forwards;border-radius:16px;pointer-events:none}
+@keyframes flash{to{opacity:0}}
+
+#enteteFile{display:flex;align-items:center;gap:10px;margin:18px 0 12px}
+#enteteFile h2{font-size:16px;display:flex;align-items:center}
+#toutRetirer{margin-left:auto}
+#grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.photo{background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:8px 8px 10px;box-shadow:0 4px 14px rgba(90,50,20,.10);transform:rotate(var(--tilt,0deg));transition:transform .2s,box-shadow .2s;animation:monte .45s ease backwards;animation-delay:var(--d,0s)}
+.photo:nth-child(odd){--tilt:-.7deg}
+.photo:nth-child(even){--tilt:.6deg}
+.photo:hover{transform:rotate(0) translateY(-3px);box-shadow:var(--ombre)}
+.photo .image{position:relative;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:linear-gradient(135deg,var(--fond2),var(--trait))}
+.photo .image img{width:100%;height:100%;object-fit:cover;display:block}
+.photo .fantome{position:absolute;inset:0;display:grid;place-items:center;font-size:34px}
+.statut{position:absolute;top:6px;left:6px;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;color:#fff;letter-spacing:.2px}
+.statut.pret{background:var(--encre2)}
+.statut.prepa{background:var(--teal)}
+.statut.envoi{background:var(--info)}
+.statut.fini{background:var(--succes)}
+.statut.erreur{background:var(--danger)}
+.statut.doublon{background:var(--alerte)}
+.retirer{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(20,10,5,.45);color:#fff;font-size:12px;cursor:pointer;display:grid;place-items:center}
+.retirer:hover{background:var(--danger)}
+.photo figcaption{padding-top:8px;display:grid;gap:4px}
+.photo .nom{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.photo .taille{font-size:11px;color:var(--encre2)}
+.piste{height:5px;border-radius:99px;background:var(--trait);overflow:hidden}
+.piste .barre{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--primaire),var(--ambre));transition:width .25s}
+.photo.enCours .barre{background-image:repeating-linear-gradient(45deg,var(--primaire) 0 8px,var(--ambre) 8px 16px);background-size:200% 100%;animation:defile 1s linear infinite}
+@keyframes defile{to{background-position:-32px 0}}
+.photo .actions{display:flex;gap:6px;align-items:center;min-height:22px;flex-wrap:wrap}
+.photo .actions button{font-size:11px;font-weight:700;border:1px solid var(--trait);background:var(--fond2);color:var(--encre);border-radius:999px;padding:3px 9px;cursor:pointer}
+.photo .actions button:hover{border-color:var(--primaire)}
+.photo .msg{font-size:11px;color:var(--danger);line-height:1.4}
+#vide{color:var(--encre2);text-align:center;padding:26px 10px;font-size:14px;line-height:1.7;border:1px dashed var(--trait);border-radius:14px}
+
+#barreEnvoi{position:sticky;bottom:12px;z-index:20;margin-top:16px;background:var(--carte);border:1px solid var(--trait);border-radius:16px;padding:12px 14px;box-shadow:var(--ombre);display:grid;gap:10px}
+#ligneProgress{display:grid;gap:6px}
+#labelProgress{font-size:12px;color:var(--encre2);display:flex;justify-content:space-between}
+#pisteGlobale{height:8px}
+#ligneEnvoi{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#resume{font-size:13px;color:var(--encre2);flex:1;min-width:120px}
+#envoyer{background:linear-gradient(120deg,var(--primaire),var(--rose));color:#fff;border:0;border-radius:12px;padding:13px 22px;font-size:16px;font-weight:800;cursor:pointer;transition:transform .15s,filter .15s;box-shadow:0 6px 18px rgba(194,65,12,.3)}
+#envoyer:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.06)}
+#envoyer:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+
+#succes{position:relative;overflow:hidden;margin-top:16px;border:1px solid var(--trait);border-radius:16px;padding:24px 18px;text-align:center;background:linear-gradient(120deg,rgba(21,128,61,.12),rgba(245,158,11,.12)),var(--carte);animation:monte .4s ease}
+#succes .grand{font-size:40px}
+#succesTexte{font-size:15px;line-height:1.7;margin:8px auto 14px;max-width:520px}
+#succes .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#succes a{text-decoration:none;display:inline-block}
+#confettis{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#confettis i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;opacity:0;animation:chute var(--t,2.2s) ease-in var(--d,0s) forwards}
+@keyframes chute{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(340px) rotate(var(--r,540deg))}}
+
+#voile{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:color-mix(in srgb,var(--fond) 70%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#voile .cadre{border:3px dashed var(--primaire);border-radius:24px;padding:38px 54px;background:var(--carte);font-size:21px;font-weight:800;text-align:center;box-shadow:var(--ombre)}
+#voile .cadre small{display:block;font-size:13px;font-weight:400;color:var(--encre2);margin-top:6px}
+
+#toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:80;display:grid;gap:8px;justify-items:center;pointer-events:none;width:max-content;max-width:94vw}
+.toast{pointer-events:auto;background:var(--encre);color:var(--fond);padding:10px 16px;border-radius:12px;font-size:14px;display:flex;gap:12px;align-items:center;box-shadow:var(--ombre);animation:monte .25s ease;max-width:94vw}
+.toast button{background:transparent;color:var(--toastAction);border:0;font-weight:800;cursor:pointer;font-size:14px}
+footer{position:relative;z-index:1;text-align:center;color:var(--encre2);font-size:13px;padding:0 20px 40px;line-height:1.8}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="lgFond" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ea580c"/><stop offset="1" stop-color="#7c2d12"/></linearGradient>
+    <linearGradient id="lgCiel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset=".6" stop-color="#fb7185"/><stop offset="1" stop-color="#e11d48"/></linearGradient>
+    <symbol id="polaroide" viewBox="0 0 96 96">
+      <rect width="96" height="96" rx="22" fill="url(#lgFond)"/>
+      <circle cx="72" cy="24" r="5" fill="#fbbf24"/>
+      <g transform="rotate(-8 48 50)">
+        <rect x="25" y="22" width="46" height="56" rx="5" fill="#fffdf7"/>
+        <rect x="30" y="27" width="36" height="36" rx="2" fill="url(#lgCiel)"/>
+        <circle cx="57" cy="36" r="5" fill="#fff7ed" opacity=".95"/>
+        <path d="M30 55 L40 44 L47 51 L55 41 L66 54 V61 a2 2 0 0 1 -2 2 H32 a2 2 0 0 1 -2 -2 Z" fill="#0f766e" opacity=".9"/>
+        <rect x="31" y="68" width="22" height="3.5" rx="1.75" fill="#d8c7ad"/>
+        <path d="M60 66.6c.9-1.6 3.4-1.2 3.4.7 0 1.5-2.1 2.9-3.4 3.7-1.3-.8-3.4-2.2-3.4-3.7 0-1.9 2.5-2.3 3.4-.7Z" fill="#e11d48"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="fond" aria-hidden="true"><i class="lueur l1"></i><i class="lueur l2"></i><i class="lueur l3"></i><i class="lueur l4"></i></div>
+
+<header id="barre">
+  <a class="marque" href="./" aria-label="MyPhoto — accueil"><svg class="mini" viewBox="0 0 96 96"><use href="#polaroide"/></svg><span>MyPhoto</span></a>
+  <span class="suivre"></span>
+  <span class="chipCo" id="chipCo"><i class="point"></i><span id="chipTxt">Code famille requis</span></span>
+  <span id="horsLigne" hidden title="Hors ligne">📴</span>
+  <button class="outil" id="btnTheme" title="Thème" aria-label="Changer de thème">🌗</button>
+  <a class="outil" href="./" title="Voir la galerie">🖼 Galerie</a>
+</header>
+
+<header id="hero">
+  <svg class="grand" viewBox="0 0 96 96" role="img" aria-label="MyPhoto"><use href="#polaroide"/></svg>
+  <h1>Envoyer des photos<span class="point">.</span></h1>
+  <p class="sous">Pas de compte, pas d'appli — juste le code de la famille 💛</p>
+</header>
+
+<main id="page">
+  <aside id="colonne">
+    <section class="carte" style="animation-delay:.05s">
+      <h2><span class="num" id="num1">1</span> Code famille</h2>
+      <div class="alerte" id="errConfig" hidden>⚙️ Le service d'envoi n'est pas encore configuré. Renseigne l'adresse du relais dans <b>envoyer.html</b> (constante WORKER) après l'avoir déployé sur Cloudflare.</div>
+      <div class="alerte info" id="infoService" hidden>🔌 Contact du service d'envoi…</div>
+      <div class="champ">
+        <label for="code">Le code secret de la famille</label>
+        <div id="codeLigne">
+          <input id="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex. FAMILLE-2026">
+          <button class="bouton" id="verifier">Vérifier</button>
+        </div>
+        <p id="codeEtat" aria-live="polite"></p>
+      </div>
+      <p class="note">🔒 Pas de compte à créer : ce code est le même pour toute la famille (demande-le à Mike si tu ne l'as pas). Il est mémorisé sur cet appareil, tu ne le retaperas plus.</p>
+      <details id="aide">
+        <summary>Comment ça marche ?</summary>
+        <ol>
+          <li>Entre le code famille une seule fois.</li>
+          <li>Choisis un album (ou laisse-toi guider) et indique ton prénom si tu veux.</li>
+          <li>Dépose tes photos, appuie sur Envoyer… elles apparaissent dans la galerie à la prochaine synchro (toutes les 6 h).</li>
+        </ol>
+      </details>
+    </section>
+
+    <section class="carte" style="animation-delay:.12s">
+      <h2><span class="num" id="num2">2</span> Album &amp; expéditeur</h2>
+      <div class="champ">
+        <label for="album">Album (facultatif)</label>
+        <input id="album" type="text" maxlength="60" list="albumsConnus" placeholder="ex. Noël 2026, Vacances à la mer…">
+        <datalist id="albumsConnus"></datalist>
+        <p id="albumApercu"></p>
+      </div>
+      <div class="champ">
+        <label for="prenom">Ton prénom (facultatif)</label>
+        <input id="prenom" type="text" maxlength="40" autocomplete="given-name" placeholder="ex. Mamie Jo">
+      </div>
+      <p class="note">💡 Sans album, tes photos iront dans « Photos de [ton prénom] » — pratique pour retrouver qui a envoyé quoi.</p>
+    </section>
+  </aside>
+
+  <section>
+    <div id="zone" role="button" tabindex="0" aria-label="Ajouter des photos" style="animation-delay:.18s">
+      <span class="appareil" aria-hidden="true">📷</span>
+      <span class="titre">Glisse tes photos ici</span>
+      <span class="ou">ou clique pour parcourir · tu peux aussi coller une image (Ctrl+V)</span>
+      <span class="formats">JPG · PNG · WebP · GIF · HEIC — 20 Mo max par photo</span>
+      <input id="fichiers" type="file" multiple hidden accept=".jpg,.jpeg,.png,.webp,.gif,.heic,.heif,image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif">
+    </div>
+
+    <div id="enteteFile">
+      <h2><span class="num" id="num3">3</span> Tes photos <span id="compteFile"></span></h2>
+      <button class="bouton secondaire" id="toutRetirer" hidden>Tout retirer</button>
+    </div>
+    <div id="grille"></div>
+    <p id="vide">Aucune photo pour l'instant.<br>Dépose-en quelques-unes ci-dessus 👆</p>
+
+    <div id="barreEnvoi">
+      <div id="ligneProgress" hidden>
+        <div id="labelProgress"><span>Envoi vers l'album…</span><span id="octetsProgress" aria-live="polite"></span></div>
+        <div class="piste" id="pisteGlobale"><i class="barre" id="barreGlobale"></i></div>
+      </div>
+      <div id="ligneEnvoi">
+        <span id="resume">Ajoute des photos pour commencer.</span>
+        <button class="bouton secondaire" id="reessayerTout" hidden>↻ Tout réessayer</button>
+        <button id="envoyer" disabled>📤 Envoyer</button>
+      </div>
+    </div>
+
+    <div id="succes" hidden>
+      <div id="confettis" aria-hidden="true"></div>
+      <div class="grand">🎉</div>
+      <p id="succesTexte"></p>
+      <div class="actions">
+        <a class="bouton" href="./">🖼 Voir la galerie</a>
+        <button class="bouton secondaire" id="encore">📤 Envoyer d'autres photos</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>Fait avec ❤️ pour la famille</footer>
+
+<div id="voile" hidden><div class="cadre">✨ Dépose pour ajouter à l'envoi<small>tes photos partent directement dans l'album de la famille</small></div></div>
+<div id="toasts" aria-live="polite"></div>
+<noscript><p style="text-align:center;padding:20px">Active JavaScript pour envoyer des photos 📷</p></noscript>
+
+<script src="https://cdn.jsdelivr.net/npm/exifr@7/dist/full.umd.js"
+  onerror="var s=document.createElement('script');s.src='https://unpkg.com/exifr@7/dist/full.umd.js';document.head.appendChild(s)"></script>
+<script>
+'use strict';
+// ====== RÉGLAGE : adresse de ton relais Cloudflare Worker ======
+const WORKER = "https://myphoto-upload.TON-SOUS-DOMAINE.workers.dev";
+// ===============================================================
+const CONFIGURE = !/TON-SOUS-DOMAINE/.test(WORKER);
+
+const $ = id => document.getElementById(id);
+const ls = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
+const EXT = /\.(jpe?g|png|webp|gif|heic|heif)$/i;
+const MAX = 20 * 1024 * 1024;
+const SEUIL_JPEG = 3.5 * 1024 * 1024;
+const MAXDIM = 4096;
+const fmtTaille = o => o >= 1048576 ? (o/1048576).toFixed(1).replace('.',',')+' Mo' : Math.max(1,Math.round(o/1024))+' Ko';
+
+const etat = { items:[], envoiEnCours:false, codeOk:false, nomsGalerie:new Set() };
+let compteur = 0, codeTimer = null;
+
+// ---------- Thème (partagé avec la galerie) ----------
+const modesTheme = ['auto','clair','sombre'];
+let themeMode = ls.get('mp_theme') || 'auto';
+const sombreMQ = matchMedia('(prefers-color-scheme: dark)');
+function appliquerTheme(){
+  const sombre = themeMode==='sombre' || (themeMode==='auto' && sombreMQ.matches);
+  document.documentElement.dataset.theme = themeMode==='auto' ? 'auto' : (sombre?'dark':'light');
+  $('metaTheme').content = sombre ? '#161009' : '#f7efe2';
+  $('btnTheme').textContent = themeMode==='auto' ? '🌗' : (sombre?'🌙':'☀️');
+}
+$('btnTheme').onclick = () => {
+  themeMode = modesTheme[(modesTheme.indexOf(themeMode)+1)%3];
+  ls.set('mp_theme', themeMode); appliquerTheme();
+};
+if(sombreMQ.addEventListener) sombreMQ.addEventListener('change', ()=>{ if(themeMode==='auto') appliquerTheme(); });
+
+// ---------- Toasts ----------
+function toast(msg, action, surAction){
+  const t = document.createElement('div'); t.className = 'toast';
+  const s = document.createElement('span'); s.textContent = msg; t.appendChild(s);
+  if(action){ const b = document.createElement('button'); b.textContent = action;
+    b.onclick = () => { t.remove(); if(surAction) surAction(); }; t.appendChild(b); }
+  $('toasts').appendChild(t);
+  while($('toasts').children.length > 3) $('toasts').firstChild.remove();
+  setTimeout(()=>{ t.style.transition='opacity .3s'; t.style.opacity='0'; setTimeout(()=>t.remove(),320); }, action?6000:3200);
+}
+
+// ---------- Réseau ----------
+function majReseau(){ $('horsLigne').hidden = navigator.onLine; majBouton(); }
+addEventListener('offline', ()=>{ majReseau(); toast('📴 Hors ligne — envoi impossible pour le moment'); });
+addEventListener('online',  ()=>{ majReseau(); toast('✅ Connexion retrouvée'); });
+addEventListener('beforeunload', e => { if(etat.envoiEnCours){ e.preventDefault(); e.returnValue=''; } });
+
+// ---------- Code famille ----------
+function majChipCode(){
+  const c = $('chipCo');
+  c.classList.toggle('ok', etat.codeOk);
+  c.classList.toggle('ko', !etat.codeOk && !!$('code').value.trim() && $('codeEtat').classList.contains('ko'));
+  $('chipTxt').textContent = etat.codeOk ? '✅ Famille connectée' : 'Code famille requis';
+}
+async function verifierCode(silencieux){
+  const code = $('code').value.trim();
+  if(!CONFIGURE){ $('errConfig').hidden = false; return; }
+  if(!code){ $('codeEtat').textContent=''; $('codeEtat').className=''; etat.codeOk=false; majChipCode(); majBouton(); return; }
+  $('codeEtat').textContent = 'Vérification…'; $('codeEtat').className='';
+  try{
+    const r = await fetch(WORKER + '/?code=' + encodeURIComponent(code), {cache:'no-store'});
+    const j = await r.json();
+    etat.codeOk = !!j.ok;
+    if(etat.codeOk){
+      ls.set('mp_code', code);
+      $('codeEtat').textContent = '✅ Code accepté — tu peux envoyer !'; $('codeEtat').className='ok';
+      if(!silencieux) toast('💛 Bienvenue dans l\'album de la famille !');
+    }else{
+      $('codeEtat').textContent = '❌ Code refusé — vérifie auprès de Mike.'; $('codeEtat').className='ko';
+    }
+  }catch(e){
+    etat.codeOk = false;
+    $('codeEtat').textContent = '🔌 Service injoignable — réessaie dans un instant.'; $('codeEtat').className='ko';
+  }
+  majChipCode(); majEtapes(); majBouton();
+}
+$('verifier').onclick = () => verifierCode(false);
+$('code').addEventListener('input', () => { clearTimeout(codeTimer); codeTimer = setTimeout(()=>verifierCode(true), 600); });
+$('code').addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); verifierCode(false); } });
+
+// ---------- Album & prénom ----------
+function albumEffectif(){
+  const a = $('album').value.trim();
+  if(a) return a;
+  const p = $('prenom').value.trim();
+  return p ? 'Photos de ' + p : 'Famille';
+}
+function majAlbumApercu(){
+  $('albumApercu').textContent = '📍 Destination : « ' + albumEffectif() + ' »';
+  majEtapes();
+}
+$('album').addEventListener('input', () => { ls.set('mp_album', $('album').value); majAlbumApercu(); });
+$('prenom').addEventListener('input', () => { ls.set('mp_prenom', $('prenom').value); majAlbumApercu(); });
+
+// ---------- Albums connus + doublons (depuis la galerie) ----------
+async function chargerGalerie(){
+  try{
+    const r = await fetch('photos.json', {cache:'no-store'});
+    const j = await r.json();
+    const albums = [...new Set((j.photos||[]).map(p=>p.a).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
+    const dl = $('albumsConnus');
+    albums.forEach(a => { const o=document.createElement('option'); o.value=a; dl.appendChild(o); });
+    etat.nomsGalerie = new Set((j.photos||[]).map(p=>(p.n||'').toLowerCase()));
+    marquerDoublons(); rendreFile();
+  }catch(e){}
+}
+
+// ---------- File d'attente ----------
+function previewURL(f){
+  const lisible = /^image\/(jpeg|png|webp|gif)$/i.test(f.type) || /\.(jpe?g|png|webp|gif)$/i.test(f.name);
+  return lisible ? URL.createObjectURL(f) : null;
+}
+function ajouterFichiers(liste){
+  let ajouts = 0, rejetes = 0, dejaLa = 0;
+  for(const f of liste){
+    if(!EXT.test(f.name) && !/^image\//i.test(f.type || '')){ rejetes++; continue; }
+    if(f.size > MAX){ rejetes++; continue; }
+    if(etat.items.some(it => it.nom === f.name && it.fichier.size === f.size)){ dejaLa++; continue; }
+    etat.items.push({ id:++compteur, fichier:f, nom:f.name, url:previewURL(f),
+      statut:'pret', progres:0, force:false, message:'', blob:null, date:null, tailleFinale:f.size });
+    ajouts++;
+  }
+  if(ajouts){
+    $('zone').classList.remove('flash'); void $('zone').offsetWidth; $('zone').classList.add('flash');
+    toast(`📷 ${ajouts} photo${ajouts>1?'s':''} ajoutée${ajouts>1?'s':''}`);
+  }
+  if(rejetes) toast(`⚠️ ${rejetes} fichier${rejetes>1?'s':''} ignoré${rejetes>1?'s':''} (format ou taille > 20 Mo)`);
+  if(dejaLa) toast(`ℹ️ ${dejaLa} déjà dans la liste`);
+  marquerDoublons(); rendreFile(); majEtapes(); majBouton();
+}
+function marquerDoublons(){
+  for(const it of etat.items){
+    if(it.statut === 'fini' || it.statut === 'envoi' || it.statut === 'prepa') continue;
+    const distant = etat.nomsGalerie.has(it.nom.toLowerCase());
+    if(distant && !it.force) it.statut = 'doublon';
+    else if(it.statut === 'doublon') it.statut = 'pret';
+  }
+}
+const LIBELLE = { pret:'Prête', prepa:'Préparation…', envoi:'Envoi…', fini:'Envoyée ✓', erreur:'Échec', doublon:'Déjà en ligne ?' };
+function rendreFile(){
+  const g = $('grille'); g.innerHTML = '';
+  $('vide').hidden = !!etat.items.length;
+  $('toutRetirer').hidden = !etat.items.length || etat.envoiEnCours;
+  $('compteFile').textContent = etat.items.length ? ' (' + etat.items.length + ')' : '';
+  etat.items.forEach((it, idx) => {
+    const fig = document.createElement('figure');
+    fig.className = 'photo'; fig.id = 'c' + it.id;
+    fig.style.setProperty('--d', Math.min(idx * 0.04, 0.4) + 's');
+    const image = document.createElement('div'); image.className = 'image';
+    if(it.url){
+      const img = document.createElement('img'); img.src = it.url; img.alt = it.nom; img.loading = 'lazy';
+      img.onerror = () => { img.remove(); const f = document.createElement('span'); f.className='fantome'; f.textContent='📷'; image.appendChild(f); };
+      image.appendChild(img);
+    }else{
+      const f = document.createElement('span'); f.className = 'fantome'; f.textContent = '📷'; image.appendChild(f);
+    }
+    const chip = document.createElement('span'); chip.className = 'statut'; image.appendChild(chip);
+    const x = document.createElement('button'); x.className = 'retirer'; x.textContent = '✕';
+    x.setAttribute('aria-label', 'Retirer ' + it.nom);
+    x.onclick = () => retirer(it.id);
+    image.appendChild(x);
+    const cap = document.createElement('figcaption');
+    const nom = document.createElement('span'); nom.className = 'nom'; nom.textContent = it.nom; nom.title = it.nom;
+    const taille = document.createElement('span'); taille.className = 'taille';
+    const piste = document.createElement('div'); piste.className = 'piste';
+    const barre = document.createElement('i'); barre.className = 'barre'; piste.appendChild(barre);
+    const actions = document.createElement('div'); actions.className = 'actions';
+    const forcer = document.createElement('button'); forcer.textContent = 'Envoyer quand même';
+    forcer.onclick = () => { it.force = true; marquerDoublons(); rendreFile(); majBouton(); };
+    const retry = document.createElement('button'); retry.textContent = '↻ Réessayer';
+    retry.onclick = () => { it.statut = 'pret'; it.message = ''; rendreFile(); majBouton(); };
+    const msg = document.createElement('span'); msg.className = 'msg';
+    actions.appendChild(forcer); actions.appendChild(retry); actions.appendChild(msg);
+    cap.appendChild(nom); cap.appendChild(taille); cap.appendChild(piste); cap.appendChild(actions);
+    fig.appendChild(image); fig.appendChild(cap);
+    g.appendChild(fig);
+    majCarte(it);
+  });
+}
+function majCarte(it){
+  const fig = $('c' + it.id); if(!fig) return;
+  const chip = fig.querySelector('.statut');
+  chip.className = 'statut ' + it.statut; chip.textContent = LIBELLE[it.statut];
+  fig.classList.toggle('enCours', it.statut === 'envoi' || it.statut === 'prepa');
+  fig.querySelector('.taille').textContent = fmtTaille(it.tailleFinale) +
+    (it.blob && it.blob.size < it.fichier.size ? ' (allégée ✓)' : '') + (it.url ? '' : ' · HEIC');
+  fig.querySelector('.barre').style.width = it.statut === 'fini' ? '100%' :
+    it.statut === 'envoi' ? Math.max(6, Math.round(it.progres * 100)) + '%' :
+    it.statut === 'erreur' ? '100%' : '0%';
+  fig.querySelector('.barre').style.background = it.statut === 'erreur' ? 'var(--danger)' : '';
+  fig.querySelector('.retirer').hidden = it.statut === 'envoi' || it.statut === 'prepa';
+  fig.querySelector('.actions button:nth-child(1)').hidden = !(it.statut === 'doublon' && !it.force);
+  fig.querySelector('.actions button:nth-child(2)').hidden = it.statut !== 'erreur';
+  fig.querySelector('.msg').textContent = it.statut === 'erreur' ? it.message :
+    it.statut === 'doublon' ? 'Ce nom existe déjà dans la galerie' : '';
+}
+function retirer(id){
+  const idx = etat.items.findIndex(it => it.id === id);
+  if(idx < 0 || etat.items[idx].statut === 'envoi' || etat.items[idx].statut === 'prepa') return;
+  const it = etat.items.splice(idx, 1)[0];
+  if(it.url) URL.revokeObjectURL(it.url);
+  rendreFile(); majEtapes(); majBouton();
+  toast('Photo retirée', 'Annuler', () => {
+    it.url = previewURL(it.fichier);
+    etat.items.splice(Math.min(idx, etat.items.length), 0, it);
+    rendreFile(); majEtapes(); majBouton();
+  });
+}
+$('toutRetirer').onclick = () => {
+  if(etat.envoiEnCours) return;
+  const snapshot = etat.items.slice();
+  snapshot.forEach(it => { if(it.url) URL.revokeObjectURL(it.url); });
+  etat.items = [];
+  rendreFile(); majEtapes(); majBouton();
+  toast(`${snapshot.length} photo${snapshot.length>1?'s':''} retirée${snapshot.length>1?'s':''}`, 'Annuler', () => {
+    snapshot.forEach(it => { it.url = previewURL(it.fichier); });
+    etat.items = snapshot;
+    rendreFile(); majEtapes(); majBouton();
+  });
+};
+
+// ---------- Dépôt : clic, clavier, glisser global, coller ----------
+$('zone').onclick = () => $('fichiers').click();
+$('zone').onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('fichiers').click(); } };
+$('fichiers').addEventListener('change', () => { ajouterFichiers([...$('fichiers').files]); $('fichiers').value = ''; });
+let survol = 0;
+const aDesFichiers = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
+addEventListener('dragenter', e => { if(aDesFichiers(e)){ survol++; $('voile').hidden = false; } });
+addEventListener('dragleave', e => { if(aDesFichiers(e)){ survol = Math.max(0, survol - 1); if(!survol) $('voile').hidden = true; } });
+addEventListener('dragover', e => { if(aDesFichiers(e)) e.preventDefault(); });
+addEventListener('drop', e => {
+  if(!aDesFichiers(e)) return;
+  e.preventDefault(); survol = 0; $('voile').hidden = true;
+  if(e.dataTransfer.files.length) ajouterFichiers([...e.dataTransfer.files]);
+});
+addEventListener('paste', e => {
+  const fs = [...((e.clipboardData && e.clipboardData.files) || [])];
+  if(fs.length) ajouterFichiers(fs);
+});
+
+// ---------- Préparation : date EXIF + allègement des gros JPEG ----------
+async function preparer(it){
+  if(it.blob !== null || it.date !== null) return;
+  try{
+    if(window.exifr){
+      const ex = await exifr.parse(it.fichier, {pick:['DateTimeOriginal','CreateDate']}).catch(()=>null);
+      const p = ex && (ex.DateTimeOriginal || ex.CreateDate);
+      if(p) it.date = +new Date(p);
+    }
+  }catch(e){}
+  const estJpeg = /^image\/jpeg$/i.test(it.fichier.type) || /\.jpe?g$/i.test(it.fichier.name);
+  if(estJpeg && (it.fichier.size > SEUIL_JPEG)){
+    try{
+      const bmp = await createImageBitmap(it.fichier);
+      const ech = Math.min(1, MAXDIM / Math.max(bmp.width, bmp.height));
+      if(ech < 1 || it.fichier.size > SEUIL_JPEG){
+        const c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * ech); c.height = Math.round(bmp.height * ech);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        bmp.close();
+        const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.92));
+        if(blob && blob.size < it.fichier.size){ it.blob = blob; it.tailleFinale = blob.size; }
+      }else bmp.close();
+    }catch(e){}
+  }
+  if(!it.blob) it.blob = it.fichier;
+  it.tailleFinale = it.blob.size;
+  if(it.tailleFinale > MAX) throw new Error('Photo trop lourde (> 20 Mo) — envoie-la plutôt à Mike en direct.');
+}
+
+// ---------- Envoi ----------
+function eligibles(){ return etat.items.filter(it => it.statut === 'pret' || it.statut === 'erreur'); }
+function majBouton(){
+  const n = eligibles().length;
+  const total = eligibles().reduce((s,it) => s + it.tailleFinale, 0);
+  const b = $('envoyer');
+  b.disabled = etat.envoiEnCours || !n || !etat.codeOk || !CONFIGURE || !navigator.onLine;
+  b.textContent = etat.envoiEnCours ? '⏳ Envoi en cours…' : n ? `📤 Envoyer ${n} photo${n>1?'s':''}` : '📤 Envoyer';
+  $('resume').textContent = etat.envoiEnCours ? 'Envoi vers « ' + albumEffectif() + ' »…' :
+    !CONFIGURE ? 'Service d\'envoi non configuré (voir le bandeau).' :
+    !etat.codeOk ? 'Entre le code famille pour débloquer l\'envoi.' :
+    n ? `${n} photo${n>1?'s':''} · ${fmtTaille(total)} → « ${albumEffectif()} »` :
+    etat.items.length ? 'Rien à envoyer (doublons ou déjà envoyées).' : 'Ajoute des photos pour commencer.';
+  $('reessayerTout').hidden = etat.envoiEnCours || !etat.items.some(it => it.statut === 'erreur');
+  $('toutRetirer').hidden = !etat.items.length || etat.envoiEnCours;
+  $('code').disabled = etat.envoiEnCours;
+  $('verifier').disabled = etat.envoiEnCours;
+  $('album').disabled = etat.envoiEnCours;
+  $('prenom').disabled = etat.envoiEnCours;
+}
+function envoyerFichier(it, surProgres){
+  return new Promise((res, rej) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', WORKER);
+    xhr.timeout = 10 * 60 * 1000;
+    xhr.upload.onprogress = e => { if(e.lengthComputable) surProgres(e.loaded); };
+    xhr.onload = () => {
+      try{
+        const j = JSON.parse(xhr.responseText);
+        if(xhr.status === 200 && j.ok) res(j);
+        else rej(new Error(j.error || ('Erreur serveur (' + xhr.status + ')')));
+      }catch(e){ rej(new Error('Réponse inattendue (' + xhr.status + ')')); }
+    };
+    xhr.onerror = () => rej(new Error('Connexion impossible — vérifie ton réseau.'));
+    xhr.ontimeout = () => rej(new Error('Délai dépassé — réessaie.'));
+    const fd = new FormData();
+    fd.append('code', $('code').value.trim());
+    fd.append('meta', JSON.stringify({ n:it.nom, a:albumEffectif(), de:$('prenom').value.trim(), d:it.date || null }));
+    fd.append('photo', it.blob, it.nom);
+    xhr.send(fd);
+  });
+}
+async function envoyer(){
+  if(etat.envoiEnCours) return;
+  const lot = eligibles();
+  if(!lot.length){ toast('Rien à envoyer'); return; }
+  if(!etat.codeOk){ toast('Entre d\'abord le code famille 🔑'); $('code').focus(); return; }
+  etat.envoiEnCours = true;
+  $('succes').hidden = true;
+  $('ligneProgress').hidden = false;
+  let totalOctets = lot.reduce((s,it) => s + it.tailleFinale, 0);
+  let envoyesOctets = 0, reussis = 0;
+  const majGlobal = () => {
+    $('barreGlobale').style.width = Math.min(100, Math.round(envoyesOctets / Math.max(1,totalOctets) * 100)) + '%';
+    $('octetsProgress').textContent = fmtTaille(Math.min(envoyesOctets, totalOctets)) + ' / ' + fmtTaille(totalOctets);
+  };
+  majGlobal(); majBouton();
+  const file = [...lot];
+  async function ouvrier(){
+    while(file.length){
+      const it = file.shift();
+      it.statut = 'prepa'; it.progres = 0; it.message = ''; majCarte(it);
+      let dernier = 0;
+      try{
+        await preparer(it);
+        if(it.tailleFinale !== it.fichier.size){
+          totalOctets += it.tailleFinale - it.fichier.size;
+        }
+        it.statut = 'envoi'; majCarte(it); majGlobal();
+        await envoyerFichier(it, l => {
+          it.progres = Math.min(1, l / it.tailleFinale);
+          envoyesOctets += Math.max(0, l - dernier); dernier = l;
+          majCarte(it); majGlobal();
+        });
+        it.statut = 'fini'; it.progres = 1; reussis++;
+        envoyesOctets += Math.max(0, it.tailleFinale - dernier);
+        etat.nomsGalerie.add(it.nom.toLowerCase());
+      }catch(e){
+        it.statut = 'erreur';
+        it.message = String((e && e.message) || e);
+        if(/code/i.test(it.message)){ etat.codeOk = false; majChipCode(); }
+      }
+      majCarte(it); majGlobal();
+    }
+  }
+  await Promise.all([ouvrier(), ouvrier()]);
+  etat.envoiEnCours = false;
+  marquerDoublons(); rendreFile(); majEtapes(); majBouton();
+  if(reussis){ afficherSucces(reussis); confettis(); }
+  const echecs = lot.filter(it => it.statut === 'erreur').length;
+  if(echecs) toast(`⚠️ ${echecs} envoi${echecs>1?'s':''} en échec`, 'Tout réessayer', reessayerTout);
+  if(!echecs) setTimeout(() => { $('ligneProgress').hidden = true; }, 1500);
+}
+$('envoyer').onclick = envoyer;
+function reessayerTout(){
+  etat.items.forEach(it => { if(it.statut === 'erreur'){ it.statut = 'pret'; it.message = ''; } });
+  rendreFile(); envoyer();
+}
+$('reessayerTout').onclick = reessayerTout;
+
+// ---------- Succès ----------
+function afficherSucces(n){
+  const prenom = $('prenom').value.trim();
+  $('succesTexte').textContent = `Merci ${prenom || ''} ! ${n} photo${n>1?'s':''} envoyée${n>1?'s':''} dans « ${albumEffectif()} ». Elles apparaîtront dans la galerie à la prochaine synchro (toutes les 6 h). 💛`;
+  $('succes').hidden = false;
+  $('succes').scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+$('encore').onclick = () => {
+  etat.items = etat.items.filter(it => {
+    if(it.statut === 'fini'){ if(it.url) URL.revokeObjectURL(it.url); return false; }
+    return true;
+  });
+  $('succes').hidden = true; $('ligneProgress').hidden = true;
+  rendreFile(); majEtapes(); majBouton();
+  $('zone').scrollIntoView({ behavior:'smooth', block:'center' });
+};
+function confettis(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const h = $('confettis');
+  const couleurs = ['#c2410c','#f59e0b','#e11d48','#0f766e','#fb923c','#fbbf24'];
+  for(let i = 0; i < 28; i++){
+    const s = document.createElement('i');
+    s.style.left = Math.random() * 100 + '%';
+    s.style.background = couleurs[i % couleurs.length];
+    s.style.setProperty('--t', (1.6 + Math.random() * 1.4) + 's');
+    s.style.setProperty('--d', (Math.random() * 0.5) + 's');
+    s.style.setProperty('--r', (360 + Math.random() * 540) + 'deg');
+    h.appendChild(s);
+    setTimeout(() => s.remove(), 3500);
+  }
+}
+
+// ---------- Étapes ----------
+function majEtapes(){
+  const fait = (el, ok, n) => { el.classList.toggle('fait', ok); el.textContent = ok ? '✓' : n; };
+  fait($('num1'), etat.codeOk, '1');
+  fait($('num2'), !!($('album').value.trim() || $('prenom').value.trim()), '2');
+  fait($('num3'), etat.items.length > 0, '3');
+}
+
+// ---------- Hauteur de barre ----------
+function majHauteurBarre(){ document.documentElement.style.setProperty('--barH', $('barre').offsetHeight + 'px'); }
+if('ResizeObserver' in window) new ResizeObserver(majHauteurBarre).observe($('barre'));
+addEventListener('resize', majHauteurBarre);
+
+// ---------- Service worker ----------
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// ---------- Init ----------
+(async function init(){
+  appliquerTheme(); majReseau(); majHauteurBarre(); rendreFile(); majAlbumApercu(); majChipCode(); majBouton();
+  if(!CONFIGURE){ $('errConfig').hidden = false; }
+  const code = ls.get('mp_code'); if(code) $('code').value = code;
+  const prenom = ls.get('mp_prenom'); if(prenom) $('prenom').value = prenom;
+  const album = ls.get('mp_album'); if(album) $('album').value = album;
+  majAlbumApercu();
+  chargerGalerie();
+  if(CONFIGURE && code) await verifierCode(true);
+})();
+</script>
+</body>
+</html>
