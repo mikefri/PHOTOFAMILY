@@ -1,5 +1,5 @@
 /* MyPhoto — service worker : coquille hors ligne + cache des photos */
-const SHELL = 'myphoto-shell-v4';
+const SHELL = 'myphoto-shell-v5';
 const IMAGES = 'myphoto-images-v1';
 const COEUR = ['./', './index.html', './envoyer.html', './manifest.webmanifest', './icon.svg'];
 
@@ -60,7 +60,7 @@ self.addEventListener('fetch', e => {
     }
     return;
   }
-  if ((u.hostname === 'cdn.jsdelivr.net' || u.hostname === 'unpkg.com') && u.pathname.includes('/megajs@')) {
+  if ((u.hostname === 'cdn.jsdelivr.net' || u.hostname === 'unpkg.com') && u.pathname.includes('/exifr@')) {
     e.respondWith(cacheDAbord(req)); return;
   }
   if (/github(usercontent)?\.com$/.test(u.hostname) && u.pathname.includes('/releases/download/')) {
