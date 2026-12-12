@@ -3,25 +3,50 @@ on:
   workflow_dispatch:          # bouton manuel "Run workflow"
   schedule:
     - cron: '0 5 * * 1'       # + automatiquement chaque lundi matin
+
 permissions:
   contents: write
+
+concurrency:
+  group: sync-photos          # jamais 2 synchros en même temps
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 30       # évite de bloquer si MEGA répond mal
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: npm init -y && npm i megajs sharp
+
+      - run: npm init -y && npm i megajs sharp exifr
+
       - run: node sync.mjs
         env:
           MEGA_LINK: ${{ secrets.MEGA_LINK }}
+
       - name: Publier les photos complètes (Release)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release view photos >/dev/null 2>&1 || gh release create photos --title "Photos" --notes "Stockage des photos MyPhoto"
           if [ -n "$(ls -A dist 2>/dev/null)" ]; then gh release upload photos dist/* --clobber; fi
+
+      - name: Nettoyer les assets orphelins de la Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Liste des fichiers attendus d'après photos.json (handle + extension)
+          attendus=$(jq -r '.photos[] | .h + .e' photos.json | sort)
+          gh release view photos --json assets -q '.assets[].name' | sort | while read -r nom; do
+            if ! printf '%s\n' "$attendus" | grep -Fxq "$nom"; then
+              echo "🗑 Suppression de l'asset orphelin : $nom"
+              gh release delete-asset photos "$nom" --yes
+            fi
+          done
+
       - name: Enregistrer la galerie
         run: |
           git config user.name "myphoto-bot"
