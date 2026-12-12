@@ -1,0 +1,31 @@
+name: Sync photos MEGA
+on:
+  workflow_dispatch:          # bouton manuel "Run workflow"
+  schedule:
+    - cron: '0 5 * * 1'       # + automatiquement chaque lundi matin
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm init -y && npm i megajs sharp
+      - run: node sync.mjs
+        env:
+          MEGA_LINK: ${{ secrets.MEGA_LINK }}
+      - name: Publier les photos complètes (Release)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view photos >/dev/null 2>&1 || gh release create photos --title "Photos" --notes "Stockage des photos MyPhoto"
+          if [ -n "$(ls -A dist 2>/dev/null)" ]; then gh release upload photos dist/* --clobber; fi
+      - name: Enregistrer la galerie
+        run: |
+          git config user.name "myphoto-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add photos.json thumbs
+          git commit -m "Sync photos" || echo "Rien de nouveau"
+          git push
