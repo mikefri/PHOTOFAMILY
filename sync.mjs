@@ -1,7 +1,9 @@
 // MyPhoto — copie les nouvelles photos de MEGA vers GitHub
+// Version 2 : chaque photo est identifiée par son NOM (plus par son identifiant MEGA)
 import { File } from 'megajs';
 import sharp from 'sharp';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 
 const LIEN = (process.env.MEGA_LINK || '').replace('/collection/', '/folder/');
 if (!LIEN) { console.error("❌ Secret MEGA_LINK manquant"); process.exit(1); }
@@ -19,42 +21,59 @@ await racine.loadAttributes();
 
 const IMAGES = /\.(jpe?g|png|webp|gif|heic)$/i;
 const fichiers = [];
-(function parcourir(n){
+(function parcourir(n, chemin) {
   for (const c of (n.children || [])) {
-    if (c.directory) parcourir(c);
-    else if (IMAGES.test(c.name || '')) fichiers.push(c);
+    const nom = c.name || '';
+    if (c.directory) parcourir(c, chemin + nom + '/');
+    else if (IMAGES.test(nom)) fichiers.push({ f: c, chemin: chemin + nom });
   }
-})(racine);
+})(racine, '');
+
+// Identifiant unique et "propre" fabriqué à partir du nom de la photo
+function idPour(chemin) {
+  const base = chemin
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // enlève les accents
+    .replace(/\.[^.]+$/, '')                        // enlève l'extension
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')                    // espaces et symboles → tirets
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60) || 'photo';
+  const empreinte = crypto.createHash('sha1').update(chemin).digest('hex').slice(0, 8);
+  return `${base}-${empreinte}`;
+}
 
 let ajouts = 0;
-for (const f of fichiers) {
-  if (connus.has(f.handle)) continue;          // déjà connue → on passe
-  console.log('📥 Nouvelle photo :', f.name);
+const vus = new Set();
+for (const { f, chemin } of fichiers) {
+  const id = idPour(chemin);
+  if (vus.has(id)) continue;      // doublon → on ignore
+  vus.add(id);
+  if (connus.has(id)) continue;   // déjà dans la galerie → on passe
+  console.log('📥 Nouvelle photo :', chemin, '→', id);
   const brut = await f.downloadBuffer();
-  let ext = f.name.match(IMAGES)[0].toLowerCase();
+  let ext = chemin.match(IMAGES)[0].toLowerCase();
   if (ext === '.jpeg') ext = '.jpg';
 
   // Miniature légère pour la galerie
   await sharp(brut).rotate()
     .resize(480, 480, { fit: 'inside', withoutEnlargement: true })
     .webp({ quality: 72 })
-    .toFile(`thumbs/${f.handle}.webp`);
+    .toFile(`thumbs/${id}.webp`);
 
   // Photo complète (convertie en JPEG si format iPhone HEIC)
   if (ext === '.heic') {
-    await sharp(brut).rotate().jpeg({ quality: 90 }).toFile(`dist/${f.handle}.jpg`);
+    await sharp(brut).rotate().jpeg({ quality: 90 }).toFile(`dist/${id}.jpg`);
     ext = '.jpg';
   } else {
-    fs.writeFileSync(`dist/${f.handle}${ext}`, brut);
+    fs.writeFileSync(`dist/${id}${ext}`, brut);
   }
-  json.photos.push({ h: f.handle, n: f.name, e: ext, d: (f.timestamp || Date.now()/1000) * 1000 });
+  json.photos.push({ h: id, n: f.name, e: ext, d: (f.timestamp || Date.now() / 1000) * 1000 });
   ajouts++;
 }
 
-// Retirer de la galerie les photos supprimées de MEGA
-const presents = new Set(fichiers.map(f => f.handle));
+// Retirer de la galerie les photos supprimées de MEGA + les anciennes fiches cassées
 const avant = json.photos.length;
-json.photos = json.photos.filter(p => presents.has(p.h));
+json.photos = json.photos.filter(p => vus.has(p.h));
 json.photos.sort((a, b) => b.d - a.d);
 json.maj = new Date().toISOString();
 fs.writeFileSync('photos.json', JSON.stringify(json, null, 1));
