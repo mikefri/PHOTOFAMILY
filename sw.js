@@ -1,7 +1,7 @@
 /* MyPhoto — service worker : coquille hors ligne + cache des photos */
-const SHELL = 'myphoto-shell-v3';
+const SHELL = 'myphoto-shell-v4';
 const IMAGES = 'myphoto-images-v1';
-const COEUR = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const COEUR = ['./', './index.html', './envoyer.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(COEUR)).then(() => self.skipWaiting()));
@@ -50,12 +50,18 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const u = new URL(req.url);
   if (u.origin === self.location.origin) {
-    if (req.mode === 'navigate') { e.respondWith(reseauDAbord(req, './index.html')); return; }
+    if (req.mode === 'navigate') {
+      const secours = u.pathname.endsWith('/envoyer.html') ? './envoyer.html' : './index.html';
+      e.respondWith(reseauDAbord(req, secours)); return;
+    }
     if (u.pathname.endsWith('/photos.json')) { e.respondWith(reseauDAbord(req)); return; }
     if (/\/(thumbs|icons)\//.test(u.pathname) || /\.(svg|webmanifest|png)$/.test(u.pathname)) {
       e.respondWith(cacheDAbord(req)); return;
     }
     return;
+  }
+  if ((u.hostname === 'cdn.jsdelivr.net' || u.hostname === 'unpkg.com') && u.pathname.includes('/megajs@')) {
+    e.respondWith(cacheDAbord(req)); return;
   }
   if (/github(usercontent)?\.com$/.test(u.hostname) && u.pathname.includes('/releases/download/')) {
     e.respondWith(cacheDAbord(req));
