@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Envoyer des photos dans l'album de la famille.">
+<meta name="description" content="Envoyer des photos dans l'album de la famille — sans compte, en toute simplicité.">
 <meta name="theme-color" id="metaTheme" content="#f7efe2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,21 +17,20 @@
   --fond:#f7efe2;--fond2:#fdf8ee;--carte:#fffdf7;--encre:#33261a;--encre2:#8a7460;--trait:#e7d9c3;
   --primaire:#c2410c;--primaire2:#9a3412;--surPrimaire:#fff;--ambre:#f59e0b;--rose:#e11d48;--teal:#0f766e;
   --succes:#15803d;--alerte:#b45309;--danger:#dc2626;--info:#0369a1;
-  --scrim:rgba(24,14,8,.94);--ombre:0 10px 30px rgba(90,50,20,.16);--toastAction:#fbbf24;
-  --barH:58px;color-scheme:light;
+  --ombre:0 10px 30px rgba(90,50,20,.16);--toastAction:#fbbf24;--barH:58px;color-scheme:light;
 }
 :root[data-theme="dark"]{
   --fond:#161009;--fond2:#211812;--carte:#2a1f16;--encre:#f6ecdd;--encre2:#b39a82;--trait:#3c2e21;
   --primaire:#fb923c;--primaire2:#fdba74;--surPrimaire:#2a1205;--ambre:#fbbf24;--rose:#fb7185;--teal:#2dd4bf;
   --succes:#4ade80;--alerte:#fbbf24;--danger:#f87171;--info:#7dd3fc;
-  --scrim:rgba(8,5,3,.96);--ombre:0 12px 32px rgba(0,0,0,.5);--toastAction:#b45309;color-scheme:dark;
+  --ombre:0 12px 32px rgba(0,0,0,.5);--toastAction:#b45309;color-scheme:dark;
 }
 @media (prefers-color-scheme: dark){
   :root[data-theme="auto"]{
     --fond:#161009;--fond2:#211812;--carte:#2a1f16;--encre:#f6ecdd;--encre2:#b39a82;--trait:#3c2e21;
     --primaire:#fb923c;--primaire2:#fdba74;--surPrimaire:#2a1205;--ambre:#fbbf24;--rose:#fb7185;--teal:#2dd4bf;
     --succes:#4ade80;--alerte:#fbbf24;--danger:#f87171;--info:#7dd3fc;
-    --scrim:rgba(8,5,3,.96);--ombre:0 12px 32px rgba(0,0,0,.5);--toastAction:#b45309;color-scheme:dark;
+    --ombre:0 12px 32px rgba(0,0,0,.5);--toastAction:#b45309;color-scheme:dark;
   }
 }
 *{margin:0;padding:0;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--primaire) transparent}
@@ -67,6 +66,7 @@ button{font-family:inherit}
 .chipCo .point{width:8px;height:8px;border-radius:50%;background:var(--encre2);flex:none}
 .chipCo.ok{color:var(--encre)}
 .chipCo.ok .point{background:var(--succes);box-shadow:0 0 0 3px color-mix(in srgb,var(--succes) 25%,transparent)}
+.chipCo.ko .point{background:var(--danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 25%,transparent)}
 #chipTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #barre .outil{height:38px;min-width:38px;border-radius:12px;border:1px solid var(--trait);background:var(--carte);color:var(--encre);cursor:pointer;font-size:16px;text-decoration:none;display:inline-grid;place-items:center;padding:0 10px;transition:transform .15s,border-color .15s}
 #barre .outil:hover{transform:translateY(-1px);border-color:var(--primaire)}
@@ -89,29 +89,27 @@ h1 .point{color:var(--primaire)}
 .num.fait{background:linear-gradient(135deg,var(--succes),var(--teal))}
 .champ{display:grid;gap:5px;margin-bottom:10px}
 .champ label{font-size:13px;font-weight:600;color:var(--encre2)}
-input,select{width:100%;background:var(--fond2);border:1px solid var(--trait);border-radius:10px;padding:10px 12px;font-size:15px;color:var(--encre);outline:none;transition:border-color .15s,box-shadow .15s}
-input:focus,select:focus{border-color:var(--primaire);box-shadow:0 0 0 3px rgba(194,65,12,.15)}
-input:disabled,select:disabled{opacity:.55}
-select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c2410c' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+input{width:100%;background:var(--fond2);border:1px solid var(--trait);border-radius:10px;padding:10px 12px;font-size:15px;color:var(--encre);outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus{border-color:var(--primaire);box-shadow:0 0 0 3px rgba(194,65,12,.15)}
+input:disabled{opacity:.55}
 .bouton{background:var(--primaire);color:var(--surPrimaire);border:0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;transition:transform .15s,filter .15s}
 .bouton:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.06)}
 .bouton:disabled{opacity:.5;cursor:not-allowed}
 .bouton.secondaire{background:var(--fond2);color:var(--encre);border:1px solid var(--trait)}
 .bouton.large{width:100%;padding:12px}
 .alerte{background:color-mix(in srgb,var(--danger) 12%,var(--carte));border:1px solid color-mix(in srgb,var(--danger) 40%,var(--trait));color:var(--danger);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px;line-height:1.5}
+.alerte.info{background:color-mix(in srgb,var(--info) 10%,var(--carte));border-color:color-mix(in srgb,var(--info) 35%,var(--trait));color:var(--info)}
 .note{font-size:12px;color:var(--encre2);line-height:1.6;margin-top:10px}
-#connecte{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--info));color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;flex:none}
-#courriel{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;max-width:180px}
-#deconnexion{margin-left:auto}
+#codeLigne{display:flex;gap:8px}
+#codeLigne input{flex:1;min-width:0;letter-spacing:1px}
+#verifier{flex:none}
+#codeEtat{font-size:13px;margin-top:8px;min-height:18px}
+#codeEtat.ok{color:var(--succes);font-weight:700}
+#codeEtat.ko{color:var(--danger);font-weight:700}
+#albumApercu{font-size:12px;color:var(--encre2);margin-top:6px;line-height:1.5}
 #aide{margin-top:12px;font-size:13px;color:var(--encre2)}
 #aide summary{cursor:pointer;font-weight:600;color:var(--encre)}
 #aide ol{margin:8px 0 0 18px;line-height:1.7}
-#albumChemin{font-size:12px;color:var(--encre2);margin:6px 0 12px;line-height:1.5;word-break:break-word}
-#ligneAlbum{display:flex;gap:8px}
-#ligneAlbum input{flex:1;min-width:0}
-#rafraichir{flex:none;width:42px;padding:0;font-size:16px}
-#ligneSelect{display:flex;gap:8px;margin-bottom:4px}
 
 #zone{position:relative;display:grid;place-items:center;align-content:center;gap:6px;text-align:center;padding:34px 18px;border:2px dashed var(--encre2);border-radius:18px;background:var(--carte);cursor:pointer;transition:border-color .2s,background .2s,transform .2s;min-height:230px;animation:monte .5s ease backwards}
 #zone:hover{border-color:var(--primaire);background:color-mix(in srgb,var(--ambre) 10%,var(--carte));transform:scale(1.005)}
@@ -135,6 +133,7 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .photo .fantome{position:absolute;inset:0;display:grid;place-items:center;font-size:34px}
 .statut{position:absolute;top:6px;left:6px;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;color:#fff;letter-spacing:.2px}
 .statut.pret{background:var(--encre2)}
+.statut.prepa{background:var(--teal)}
 .statut.envoi{background:var(--info)}
 .statut.fini{background:var(--succes)}
 .statut.erreur{background:var(--danger)}
@@ -209,7 +208,7 @@ footer{position:relative;z-index:1;text-align:center;color:var(--encre2);font-si
 <header id="barre">
   <a class="marque" href="./" aria-label="MyPhoto — accueil"><svg class="mini" viewBox="0 0 96 96"><use href="#polaroide"/></svg><span>MyPhoto</span></a>
   <span class="suivre"></span>
-  <span class="chipCo" id="chipCo"><i class="point"></i><span id="chipTxt">Non connecté</span></span>
+  <span class="chipCo" id="chipCo"><i class="point"></i><span id="chipTxt">Code famille requis</span></span>
   <span id="horsLigne" hidden title="Hors ligne">📴</span>
   <button class="outil" id="btnTheme" title="Thème" aria-label="Changer de thème">🌗</button>
   <a class="outil" href="./" title="Voir la galerie">🖼 Galerie</a>
@@ -218,48 +217,47 @@ footer{position:relative;z-index:1;text-align:center;color:var(--encre2);font-si
 <header id="hero">
   <svg class="grand" viewBox="0 0 96 96" role="img" aria-label="MyPhoto"><use href="#polaroide"/></svg>
   <h1>Envoyer des photos<span class="point">.</span></h1>
-  <p class="sous">Elles rejoindront l'album de la famille à la prochaine synchro 🔄</p>
+  <p class="sous">Pas de compte, pas d'appli — juste le code de la famille 💛</p>
 </header>
 
 <main id="page">
   <aside id="colonne">
     <section class="carte" style="animation-delay:.05s">
-      <h2><span class="num" id="num1">1</span> Connexion MEGA</h2>
-      <div class="alerte" id="errLib" hidden>⚠️ Impossible de charger la bibliothèque MEGA. Vérifie ta connexion puis recharge la page.</div>
-      <div class="alerte" id="errLogin" hidden role="alert"></div>
-      <form id="formLogin">
-        <div class="champ"><label for="email">E-mail MEGA</label><input id="email" type="email" autocomplete="username" placeholder="toi@exemple.fr" required></div>
-        <div class="champ"><label for="mdp">Mot de passe</label><input id="mdp" type="password" autocomplete="current-password" placeholder="••••••••" required></div>
-        <div class="champ" id="champ2fa" hidden><label for="code2fa">Code 2FA (6 chiffres)</label><input id="code2fa" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></div>
-        <button class="bouton large" id="btnLogin" type="submit">Se connecter</button>
-        <p class="note">🔒 Connexion directe à MEGA depuis ton navigateur. Ton mot de passe n'est jamais enregistré par le site ; seule ta session reste sur cet appareil.</p>
-      </form>
-      <div id="connecte" hidden>
-        <span id="avatar">?</span>
-        <span id="courriel"></span>
-        <button class="bouton secondaire" id="deconnexion">Se déconnecter</button>
+      <h2><span class="num" id="num1">1</span> Code famille</h2>
+      <div class="alerte" id="errConfig" hidden>⚙️ Le service d'envoi n'est pas encore configuré. Renseigne l'adresse du relais dans <b>envoyer.html</b> (constante WORKER) après l'avoir déployé sur Cloudflare.</div>
+      <div class="alerte info" id="infoService" hidden>🔌 Contact du service d'envoi…</div>
+      <div class="champ">
+        <label for="code">Le code secret de la famille</label>
+        <div id="codeLigne">
+          <input id="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex. FAMILLE-2026">
+          <button class="bouton" id="verifier">Vérifier</button>
+        </div>
+        <p id="codeEtat" aria-live="polite"></p>
       </div>
+      <p class="note">🔒 Pas de compte à créer : ce code est le même pour toute la famille (demande-le à Mike si tu ne l'as pas). Il est mémorisé sur cet appareil, tu ne le retaperas plus.</p>
       <details id="aide">
         <summary>Comment ça marche ?</summary>
         <ol>
-          <li>Le propriétaire du dossier le partage à chaque membre sur MEGA avec <b>« Accès complet »</b> (clic droit → Partager).</li>
-          <li>Chaque membre crée un compte MEGA gratuit s'il n'en a pas, puis se connecte ici.</li>
-          <li>Il choisit l'album, dépose ses photos… et elles apparaissent dans la galerie à la synchro suivante (toutes les 6 h).</li>
+          <li>Entre le code famille une seule fois.</li>
+          <li>Choisis un album (ou laisse-toi guider) et indique ton prénom si tu veux.</li>
+          <li>Dépose tes photos, appuie sur Envoyer… elles apparaissent dans la galerie à la prochaine synchro (toutes les 6 h).</li>
         </ol>
       </details>
     </section>
 
     <section class="carte" style="animation-delay:.12s">
-      <h2><span class="num" id="num2">2</span> Album de destination</h2>
-      <div id="ligneSelect">
-        <select id="albums" disabled aria-label="Dossier de destination"><option value="">— Connecte-toi d'abord —</option></select>
-        <button class="bouton secondaire" id="rafraichir" title="Recharger la liste" disabled>↻</button>
+      <h2><span class="num" id="num2">2</span> Album &amp; expéditeur</h2>
+      <div class="champ">
+        <label for="album">Album (facultatif)</label>
+        <input id="album" type="text" maxlength="60" list="albumsConnus" placeholder="ex. Noël 2026, Vacances à la mer…">
+        <datalist id="albumsConnus"></datalist>
+        <p id="albumApercu"></p>
       </div>
-      <p id="albumChemin">Choisis le dossier partagé de la famille (ou l'un de ses albums).</p>
-      <div id="ligneAlbum">
-        <input id="nouvelAlbum" type="text" maxlength="60" placeholder="Nouvel album (ex. Noël 2026)" disabled>
-        <button class="bouton" id="creerAlbum" disabled>＋ Créer</button>
+      <div class="champ">
+        <label for="prenom">Ton prénom (facultatif)</label>
+        <input id="prenom" type="text" maxlength="40" autocomplete="given-name" placeholder="ex. Mamie Jo">
       </div>
+      <p class="note">💡 Sans album, tes photos iront dans « Photos de [ton prénom] » — pratique pour retrouver qui a envoyé quoi.</p>
     </section>
   </aside>
 
@@ -268,7 +266,7 @@ footer{position:relative;z-index:1;text-align:center;color:var(--encre2);font-si
       <span class="appareil" aria-hidden="true">📷</span>
       <span class="titre">Glisse tes photos ici</span>
       <span class="ou">ou clique pour parcourir · tu peux aussi coller une image (Ctrl+V)</span>
-      <span class="formats">JPG · PNG · WebP · GIF · HEIC — 150 Mo max par photo</span>
+      <span class="formats">JPG · PNG · WebP · GIF · HEIC — 20 Mo max par photo</span>
       <input id="fichiers" type="file" multiple hidden accept=".jpg,.jpeg,.png,.webp,.gif,.heic,.heif,image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif">
     </div>
 
@@ -281,7 +279,7 @@ footer{position:relative;z-index:1;text-align:center;color:var(--encre2);font-si
 
     <div id="barreEnvoi">
       <div id="ligneProgress" hidden>
-        <div id="labelProgress"><span>Envoi vers MEGA…</span><span id="octetsProgress" aria-live="polite"></span></div>
+        <div id="labelProgress"><span>Envoi vers l'album…</span><span id="octetsProgress" aria-live="polite"></span></div>
         <div class="piste" id="pisteGlobale"><i class="barre" id="barreGlobale"></i></div>
       </div>
       <div id="ligneEnvoi">
@@ -305,27 +303,32 @@ footer{position:relative;z-index:1;text-align:center;color:var(--encre2);font-si
 
 <footer>Fait avec ❤️ pour la famille</footer>
 
-<div id="voile" hidden><div class="cadre">✨ Dépose pour ajouter à l'envoi<small>tes photos partent vers MEGA, pas vers un serveur</small></div></div>
+<div id="voile" hidden><div class="cadre">✨ Dépose pour ajouter à l'envoi<small>tes photos partent directement dans l'album de la famille</small></div></div>
 <div id="toasts" aria-live="polite"></div>
 <noscript><p style="text-align:center;padding:20px">Active JavaScript pour envoyer des photos 📷</p></noscript>
 
-<script src="https://cdn.jsdelivr.net/npm/megajs@1/dist/main.browser-umd.js"
-  onerror="var s=document.createElement('script');s.src='https://unpkg.com/megajs@1/dist/main.browser-umd.js';s.onerror=function(){window.__megaHS=true};document.head.appendChild(s)"></script>
+<script src="https://cdn.jsdelivr.net/npm/exifr@7/dist/full.umd.js"
+  onerror="var s=document.createElement('script');s.src='https://unpkg.com/exifr@7/dist/full.umd.js';document.head.appendChild(s)"></script>
 <script>
 'use strict';
+// ====== RÉGLAGE : adresse de ton relais Cloudflare Worker ======
+const WORKER = "https://myphoto-upload.TON-SOUS-DOMAINE.workers.dev";
+// ===============================================================
+const CONFIGURE = !/TON-SOUS-DOMAINE/.test(WORKER);
+
 const $ = id => document.getElementById(id);
 const ls = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
-  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
-  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 };
 const EXT = /\.(jpe?g|png|webp|gif|heic|heif)$/i;
-const MAX = 150 * 1024 * 1024;
+const MAX = 20 * 1024 * 1024;
+const SEUIL_JPEG = 3.5 * 1024 * 1024;
+const MAXDIM = 4096;
 const fmtTaille = o => o >= 1048576 ? (o/1048576).toFixed(1).replace('.',',')+' Mo' : Math.max(1,Math.round(o/1024))+' Ko';
-const avecTimeout = (p, ms, msg) => Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg)), ms))]);
 
-const etat = { storage:null, dossier:null, items:[], nomsDistants:new Set(), envoiEnCours:false };
-let compteur = 0;
+const etat = { items:[], envoiEnCours:false, codeOk:false, nomsGalerie:new Set() };
+let compteur = 0, codeTimer = null;
 
 // ---------- Thème (partagé avec la galerie) ----------
 const modesTheme = ['auto','clair','sombre'];
@@ -354,156 +357,71 @@ function toast(msg, action, surAction){
   setTimeout(()=>{ t.style.transition='opacity .3s'; t.style.opacity='0'; setTimeout(()=>t.remove(),320); }, action?6000:3200);
 }
 
-// ---------- Erreurs MEGA en français ----------
-function msgErreur(e){
-  const s = String((e && e.message) || e || '');
-  const c = e && e.code;
-  if(c===-26 || /EMFA/i.test(s)) return '🔐 Code 2FA requis.';
-  if(c===-15 || /ESID/i.test(s)) return 'Session expirée — reconnecte-toi.';
-  if(c===-11 || c===-14 || /EACCES|EKEY/i.test(s)) return 'E-mail ou mot de passe incorrect.';
-  if(c===-16 || /EBLOCKED/i.test(s)) return 'Compte MEGA bloqué — vérifie ton compte sur mega.nz.';
-  if(c===-17 || c===-24 || /OVERQUOTA/i.test(s)) return 'Stockage MEGA plein (ou quota de transfert atteint). Libère de l’espace ou réessaie plus tard.';
-  if(c===-3 || c===-4 || /EAGAIN|ERATELIMIT/i.test(s)) return 'MEGA est momentanément saturé — réessaie dans quelques minutes.';
-  if(c===-9 || /ENOENT/i.test(s)) return 'Dossier introuvable — il a peut-être été supprimé. Recharge la liste (↻).';
-  if(/délai|trop long|ne répond/i.test(s)) return 'MEGA ne répond pas — réessaie.';
-  if(/fetch|network|failed/i.test(s)) return 'Connexion impossible — vérifie ton réseau.';
-  return 'Erreur : ' + (s.length > 120 ? s.slice(0,120)+'…' : s);
-}
-
 // ---------- Réseau ----------
 function majReseau(){ $('horsLigne').hidden = navigator.onLine; majBouton(); }
 addEventListener('offline', ()=>{ majReseau(); toast('📴 Hors ligne — envoi impossible pour le moment'); });
 addEventListener('online',  ()=>{ majReseau(); toast('✅ Connexion retrouvée'); });
 addEventListener('beforeunload', e => { if(etat.envoiEnCours){ e.preventDefault(); e.returnValue=''; } });
 
-// ---------- Bibliothèque MEGA (CDN + repli) ----------
-function attendreMega(){
-  return new Promise(res => {
-    let n = 0;
-    (function test(){
-      if(window.mega) return res(true);
-      if(window.__megaHS || n++ > 100) return res(false);
-      setTimeout(test, 100);
-    })();
-  });
+// ---------- Code famille ----------
+function majChipCode(){
+  const c = $('chipCo');
+  c.classList.toggle('ok', etat.codeOk);
+  c.classList.toggle('ko', !etat.codeOk && !!$('code').value.trim() && $('codeEtat').classList.contains('ko'));
+  $('chipTxt').textContent = etat.codeOk ? '✅ Famille connectée' : 'Code famille requis';
 }
-
-// ---------- Connexion ----------
-async function restaurerSession(){
-  const s = ls.get('mp_session');
-  if(!s || !window.mega || typeof mega.Storage.fromJSON !== 'function') return;
+async function verifierCode(silencieux){
+  const code = $('code').value.trim();
+  if(!CONFIGURE){ $('errConfig').hidden = false; return; }
+  if(!code){ $('codeEtat').textContent=''; $('codeEtat').className=''; etat.codeOk=false; majChipCode(); majBouton(); return; }
+  $('codeEtat').textContent = 'Vérification…'; $('codeEtat').className='';
   try{
-    const st = mega.Storage.fromJSON(JSON.parse(s));
-    await avecTimeout(st.ready, 20000, 'MEGA ne répond pas');
-    await surConnexion(st, false);
-  }catch(e){ ls.del('mp_session'); }
-}
-$('formLogin').addEventListener('submit', async e => {
-  e.preventDefault();
-  if(!window.mega){ $('errLib').hidden = false; return; }
-  const email = $('email').value.trim(), mdp = $('mdp').value, code = $('code2fa').value.trim();
-  if(!email || !mdp) return;
-  $('errLogin').hidden = true;
-  $('btnLogin').disabled = true; $('btnLogin').textContent = 'Connexion…';
-  try{
-    const st = new mega.Storage({ email, password:mdp, secondFactorCode:code || undefined, autologin:true });
-    await avecTimeout(st.ready, 30000, 'MEGA ne répond pas');
-    ls.set('mp_email', email);
-    await surConnexion(st, true);
-  }catch(err){
-    const brut = String((err && err.message) || err || '');
-    if(/EMFA|-26/.test(brut)){
-      $('champ2fa').hidden = false; $('code2fa').focus();
-      $('errLogin').textContent = '🔐 Ce compte utilise la double authentification : entre ton code à 6 chiffres puis reconnecte-toi.';
+    const r = await fetch(WORKER + '/?code=' + encodeURIComponent(code), {cache:'no-store'});
+    const j = await r.json();
+    etat.codeOk = !!j.ok;
+    if(etat.codeOk){
+      ls.set('mp_code', code);
+      $('codeEtat').textContent = '✅ Code accepté — tu peux envoyer !'; $('codeEtat').className='ok';
+      if(!silencieux) toast('💛 Bienvenue dans l\'album de la famille !');
     }else{
-      $('errLogin').textContent = msgErreur(err);
+      $('codeEtat').textContent = '❌ Code refusé — vérifie auprès de Mike.'; $('codeEtat').className='ko';
     }
-    $('errLogin').hidden = false;
-  }finally{
-    $('btnLogin').disabled = false; $('btnLogin').textContent = 'Se connecter';
+  }catch(e){
+    etat.codeOk = false;
+    $('codeEtat').textContent = '🔌 Service injoignable — réessaie dans un instant.'; $('codeEtat').className='ko';
   }
-});
-async function surConnexion(st, nouvelle){
-  etat.storage = st;
-  try{ if(typeof st.toJSON === 'function') ls.set('mp_session', JSON.stringify(st.toJSON())); }catch(e){}
-  const email = st.email || ls.get('mp_email') || 'Connecté';
-  $('formLogin').hidden = true; $('connecte').hidden = false;
-  $('courriel').textContent = email; $('courriel').title = email;
-  $('avatar').textContent = (email[0] || '?').toUpperCase();
-  $('chipCo').classList.add('ok'); $('chipTxt').textContent = email; $('chipTxt').title = email;
-  listerDossiers();
-  majEtapes(); majBouton();
-  if(nouvelle) toast('✅ Connecté à MEGA');
+  majChipCode(); majEtapes(); majBouton();
 }
-$('deconnexion').onclick = () => {
-  if(etat.envoiEnCours) return;
-  try{ etat.storage && etat.storage.close && etat.storage.close(); }catch(e){}
-  etat.storage = null; etat.dossier = null; etat.nomsDistants = new Set();
-  ls.del('mp_session');
-  $('connecte').hidden = true; $('formLogin').hidden = false;
-  $('mdp').value = ''; $('code2fa').value = ''; $('champ2fa').hidden = true; $('errLogin').hidden = true;
-  $('chipCo').classList.remove('ok'); $('chipTxt').textContent = 'Non connecté';
-  const sel = $('albums'); sel.innerHTML = '<option value="">— Connecte-toi d\'abord —</option>'; sel.disabled = true;
-  $('rafraichir').disabled = true; $('nouvelAlbum').disabled = true; $('creerAlbum').disabled = true;
-  $('albumChemin').textContent = 'Choisis le dossier partagé de la famille (ou l\'un de ses albums).';
-  majEtapes(); majBouton();
-  toast('Déconnecté');
-};
+$('verifier').onclick = () => verifierCode(false);
+$('code').addEventListener('input', () => { clearTimeout(codeTimer); codeTimer = setTimeout(()=>verifierCode(true), 600); });
+$('code').addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); verifierCode(false); } });
 
-// ---------- Dossiers / albums ----------
-function cheminDossier(f){
-  const parts = []; let n = f, garde = 0;
-  const racine = etat.storage && etat.storage.root;
-  while(n && n !== racine && garde++ < 50){ if(n.name) parts.unshift(n.name); n = n.parent; }
-  return parts.join(' / ');
+// ---------- Album & prénom ----------
+function albumEffectif(){
+  const a = $('album').value.trim();
+  if(a) return a;
+  const p = $('prenom').value.trim();
+  return p ? 'Photos de ' + p : 'Famille';
 }
-function listerDossiers(){
-  const st = etat.storage; if(!st) return;
-  const sel = $('albums');
-  const poubelles = [st.trash && st.trash.handle, st.rubbish && st.rubbish.handle, st.inbox && st.inbox.handle].filter(Boolean);
-  const estPoubelle = f => { let n = f, g = 0; while(n && g++ < 50){ if(poubelles.includes(n.handle)) return true; n = n.parent; } return false; };
-  const opts = [];
-  for(const f of Object.values(st.files || {})){
-    if(!f.directory || f === st.root || f.trash || estPoubelle(f)) continue;
-    opts.push({ h:f.handle, chemin:cheminDossier(f) || f.name || 'Sans nom' });
-  }
-  opts.sort((a,b) => a.chemin.localeCompare(b.chemin, 'fr'));
-  sel.innerHTML = '';
-  sel.appendChild(new Option('🏠 Mon Cloud (racine)', '__racine__'));
-  opts.forEach(o => sel.appendChild(new Option('📂 ' + o.chemin, o.h)));
-  sel.disabled = false; $('rafraichir').disabled = false;
-  const saved = ls.get('mp_dossier');
-  const cible = opts.find(o => o.h === saved) || opts.find(o => /photofamily|myphoto|famille/i.test(o.chemin));
-  if(cible){ sel.value = cible.h; choisirDossier(cible.h); }
-  else { sel.value = '__racine__'; choisirDossier('__racine__'); }
+function majAlbumApercu(){
+  $('albumApercu').textContent = '📍 Destination : « ' + albumEffectif() + ' »';
+  majEtapes();
 }
-function choisirDossier(h){
-  const st = etat.storage; if(!st) return;
-  const d = h === '__racine__' ? st.root : (st.files || {})[h];
-  if(!d || !d.directory){ toast('Dossier introuvable — recharge la liste (↻)'); return; }
-  etat.dossier = d;
-  ls.set('mp_dossier', h);
-  etat.nomsDistants = new Set((d.children || []).filter(c => !c.directory).map(c => (c.name || '').toLowerCase()));
-  $('albumChemin').textContent = '📍 ' + (h === '__racine__' ? 'Mon Cloud (racine)' : cheminDossier(d) || d.name) + ' — les photos envoyées ici rejoindront la galerie.';
-  $('nouvelAlbum').disabled = false; $('creerAlbum').disabled = false;
-  marquerDoublons(); rendreFile(); majEtapes(); majBouton();
-}
-$('albums').addEventListener('change', () => choisirDossier($('albums').value));
-$('rafraichir').onclick = () => { listerDossiers(); toast('Liste des dossiers rechargée'); };
-$('creerAlbum').onclick = async () => {
-  const nom = $('nouvelAlbum').value.trim().replace(/[\\/:*?"<>|]/g, '').slice(0, 60);
-  if(!nom){ toast('Donne un nom à l\'album'); return; }
-  if(!etat.dossier){ toast('Choisis d\'abord un dossier parent'); return; }
-  $('creerAlbum').disabled = true;
+$('album').addEventListener('input', () => { ls.set('mp_album', $('album').value); majAlbumApercu(); });
+$('prenom').addEventListener('input', () => { ls.set('mp_prenom', $('prenom').value); majAlbumApercu(); });
+
+// ---------- Albums connus + doublons (depuis la galerie) ----------
+async function chargerGalerie(){
   try{
-    const nf = await avecTimeout(etat.dossier.mkdir(nom), 20000, 'MEGA ne répond pas');
-    listerDossiers();
-    $('albums').value = nf.handle; choisirDossier(nf.handle);
-    $('nouvelAlbum').value = '';
-    toast('📂 Album « ' + nom + ' » créé');
-  }catch(e){ toast('❌ ' + msgErreur(e)); }
-  finally{ $('creerAlbum').disabled = etat.envoiEnCours || !etat.dossier; }
-};
+    const r = await fetch('photos.json', {cache:'no-store'});
+    const j = await r.json();
+    const albums = [...new Set((j.photos||[]).map(p=>p.a).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
+    const dl = $('albumsConnus');
+    albums.forEach(a => { const o=document.createElement('option'); o.value=a; dl.appendChild(o); });
+    etat.nomsGalerie = new Set((j.photos||[]).map(p=>(p.n||'').toLowerCase()));
+    marquerDoublons(); rendreFile();
+  }catch(e){}
+}
 
 // ---------- File d'attente ----------
 function previewURL(f){
@@ -515,28 +433,28 @@ function ajouterFichiers(liste){
   for(const f of liste){
     if(!EXT.test(f.name) && !/^image\//i.test(f.type || '')){ rejetes++; continue; }
     if(f.size > MAX){ rejetes++; continue; }
-    if(etat.items.some(it => it.nom === f.name && it.taille === f.size)){ dejaLa++; continue; }
-    etat.items.push({ id:++compteur, fichier:f, nom:f.name, taille:f.size, url:previewURL(f),
-      statut:'pret', progres:0, force:false, message:'' });
+    if(etat.items.some(it => it.nom === f.name && it.fichier.size === f.size)){ dejaLa++; continue; }
+    etat.items.push({ id:++compteur, fichier:f, nom:f.name, url:previewURL(f),
+      statut:'pret', progres:0, force:false, message:'', blob:null, date:null, tailleFinale:f.size });
     ajouts++;
   }
   if(ajouts){
     $('zone').classList.remove('flash'); void $('zone').offsetWidth; $('zone').classList.add('flash');
     toast(`📷 ${ajouts} photo${ajouts>1?'s':''} ajoutée${ajouts>1?'s':''}`);
   }
-  if(rejetes) toast(`⚠️ ${rejetes} fichier${rejetes>1?'s':''} ignoré${rejetes>1?'s':''} (format ou taille > 150 Mo)`);
+  if(rejetes) toast(`⚠️ ${rejetes} fichier${rejetes>1?'s':''} ignoré${rejetes>1?'s':''} (format ou taille > 20 Mo)`);
   if(dejaLa) toast(`ℹ️ ${dejaLa} déjà dans la liste`);
   marquerDoublons(); rendreFile(); majEtapes(); majBouton();
 }
 function marquerDoublons(){
   for(const it of etat.items){
-    if(it.statut === 'fini' || it.statut === 'envoi') continue;
-    const distant = etat.nomsDistants.has(it.nom.toLowerCase());
+    if(it.statut === 'fini' || it.statut === 'envoi' || it.statut === 'prepa') continue;
+    const distant = etat.nomsGalerie.has(it.nom.toLowerCase());
     if(distant && !it.force) it.statut = 'doublon';
     else if(it.statut === 'doublon') it.statut = 'pret';
   }
 }
-const LIBELLE = { pret:'Prête', envoi:'Envoi…', fini:'Envoyée ✓', erreur:'Échec', doublon:'Doublon' };
+const LIBELLE = { pret:'Prête', prepa:'Préparation…', envoi:'Envoi…', fini:'Envoyée ✓', erreur:'Échec', doublon:'Déjà en ligne ?' };
 function rendreFile(){
   const g = $('grille'); g.innerHTML = '';
   $('vide').hidden = !!etat.items.length;
@@ -562,7 +480,6 @@ function rendreFile(){
     const cap = document.createElement('figcaption');
     const nom = document.createElement('span'); nom.className = 'nom'; nom.textContent = it.nom; nom.title = it.nom;
     const taille = document.createElement('span'); taille.className = 'taille';
-    taille.textContent = fmtTaille(it.taille) + (it.url ? '' : ' · HEIC');
     const piste = document.createElement('div'); piste.className = 'piste';
     const barre = document.createElement('i'); barre.className = 'barre'; piste.appendChild(barre);
     const actions = document.createElement('div'); actions.className = 'actions';
@@ -582,21 +499,22 @@ function majCarte(it){
   const fig = $('c' + it.id); if(!fig) return;
   const chip = fig.querySelector('.statut');
   chip.className = 'statut ' + it.statut; chip.textContent = LIBELLE[it.statut];
-  fig.classList.toggle('enCours', it.statut === 'envoi');
+  fig.classList.toggle('enCours', it.statut === 'envoi' || it.statut === 'prepa');
+  fig.querySelector('.taille').textContent = fmtTaille(it.tailleFinale) +
+    (it.blob && it.blob.size < it.fichier.size ? ' (allégée ✓)' : '') + (it.url ? '' : ' · HEIC');
   fig.querySelector('.barre').style.width = it.statut === 'fini' ? '100%' :
     it.statut === 'envoi' ? Math.max(6, Math.round(it.progres * 100)) + '%' :
     it.statut === 'erreur' ? '100%' : '0%';
-  if(it.statut === 'erreur') fig.querySelector('.barre').style.background = 'var(--danger)';
-  else fig.querySelector('.barre').style.background = '';
-  fig.querySelector('.retirer').hidden = it.statut === 'envoi';
+  fig.querySelector('.barre').style.background = it.statut === 'erreur' ? 'var(--danger)' : '';
+  fig.querySelector('.retirer').hidden = it.statut === 'envoi' || it.statut === 'prepa';
   fig.querySelector('.actions button:nth-child(1)').hidden = !(it.statut === 'doublon' && !it.force);
   fig.querySelector('.actions button:nth-child(2)').hidden = it.statut !== 'erreur';
   fig.querySelector('.msg').textContent = it.statut === 'erreur' ? it.message :
-    it.statut === 'doublon' ? 'Déjà dans cet album' : '';
+    it.statut === 'doublon' ? 'Ce nom existe déjà dans la galerie' : '';
 }
 function retirer(id){
   const idx = etat.items.findIndex(it => it.id === id);
-  if(idx < 0 || etat.items[idx].statut === 'envoi') return;
+  if(idx < 0 || etat.items[idx].statut === 'envoi' || etat.items[idx].statut === 'prepa') return;
   const it = etat.items.splice(idx, 1)[0];
   if(it.url) URL.revokeObjectURL(it.url);
   rendreFile(); majEtapes(); majBouton();
@@ -638,45 +556,90 @@ addEventListener('paste', e => {
   if(fs.length) ajouterFichiers(fs);
 });
 
+// ---------- Préparation : date EXIF + allègement des gros JPEG ----------
+async function preparer(it){
+  if(it.blob !== null || it.date !== null) return;
+  try{
+    if(window.exifr){
+      const ex = await exifr.parse(it.fichier, {pick:['DateTimeOriginal','CreateDate']}).catch(()=>null);
+      const p = ex && (ex.DateTimeOriginal || ex.CreateDate);
+      if(p) it.date = +new Date(p);
+    }
+  }catch(e){}
+  const estJpeg = /^image\/jpeg$/i.test(it.fichier.type) || /\.jpe?g$/i.test(it.fichier.name);
+  if(estJpeg && (it.fichier.size > SEUIL_JPEG)){
+    try{
+      const bmp = await createImageBitmap(it.fichier);
+      const ech = Math.min(1, MAXDIM / Math.max(bmp.width, bmp.height));
+      if(ech < 1 || it.fichier.size > SEUIL_JPEG){
+        const c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * ech); c.height = Math.round(bmp.height * ech);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        bmp.close();
+        const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.92));
+        if(blob && blob.size < it.fichier.size){ it.blob = blob; it.tailleFinale = blob.size; }
+      }else bmp.close();
+    }catch(e){}
+  }
+  if(!it.blob) it.blob = it.fichier;
+  it.tailleFinale = it.blob.size;
+  if(it.tailleFinale > MAX) throw new Error('Photo trop lourde (> 20 Mo) — envoie-la plutôt à Mike en direct.');
+}
+
 // ---------- Envoi ----------
 function eligibles(){ return etat.items.filter(it => it.statut === 'pret' || it.statut === 'erreur'); }
 function majBouton(){
   const n = eligibles().length;
-  const total = eligibles().reduce((s,it) => s + it.taille, 0);
+  const total = eligibles().reduce((s,it) => s + it.tailleFinale, 0);
   const b = $('envoyer');
-  b.disabled = etat.envoiEnCours || !n || !etat.storage || !etat.dossier || !navigator.onLine || !window.mega;
+  b.disabled = etat.envoiEnCours || !n || !etat.codeOk || !CONFIGURE || !navigator.onLine;
   b.textContent = etat.envoiEnCours ? '⏳ Envoi en cours…' : n ? `📤 Envoyer ${n} photo${n>1?'s':''}` : '📤 Envoyer';
-  $('resume').textContent = etat.envoiEnCours ? 'Envoi vers MEGA…' :
-    n ? `${n} photo${n>1?'s':''} · ${fmtTaille(total)}` :
+  $('resume').textContent = etat.envoiEnCours ? 'Envoi vers « ' + albumEffectif() + ' »…' :
+    !CONFIGURE ? 'Service d\'envoi non configuré (voir le bandeau).' :
+    !etat.codeOk ? 'Entre le code famille pour débloquer l\'envoi.' :
+    n ? `${n} photo${n>1?'s':''} · ${fmtTaille(total)} → « ${albumEffectif()} »` :
     etat.items.length ? 'Rien à envoyer (doublons ou déjà envoyées).' : 'Ajoute des photos pour commencer.';
   $('reessayerTout').hidden = etat.envoiEnCours || !etat.items.some(it => it.statut === 'erreur');
-  $('albums').disabled = etat.envoiEnCours || !etat.storage;
-  $('rafraichir').disabled = etat.envoiEnCours || !etat.storage;
-  $('nouvelAlbum').disabled = etat.envoiEnCours || !etat.dossier;
-  $('creerAlbum').disabled = etat.envoiEnCours || !etat.dossier;
-  $('deconnexion').disabled = etat.envoiEnCours;
   $('toutRetirer').hidden = !etat.items.length || etat.envoiEnCours;
+  $('code').disabled = etat.envoiEnCours;
+  $('verifier').disabled = etat.envoiEnCours;
+  $('album').disabled = etat.envoiEnCours;
+  $('prenom').disabled = etat.envoiEnCours;
 }
-function lancerUpload(nom, taille, buf){
-  const d = etat.dossier, st = etat.storage;
-  if(typeof d.upload === 'function') return d.upload({ name:nom, size:taille }, buf);
-  const t = st.upload({ name:nom, size:taille }, buf);
-  if(t.on) t.on('complete', f => { try{ if(f && f.moveTo) f.moveTo(d); }catch(e){} });
-  return t;
+function envoyerFichier(it, surProgres){
+  return new Promise((res, rej) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', WORKER);
+    xhr.timeout = 10 * 60 * 1000;
+    xhr.upload.onprogress = e => { if(e.lengthComputable) surProgres(e.loaded); };
+    xhr.onload = () => {
+      try{
+        const j = JSON.parse(xhr.responseText);
+        if(xhr.status === 200 && j.ok) res(j);
+        else rej(new Error(j.error || ('Erreur serveur (' + xhr.status + ')')));
+      }catch(e){ rej(new Error('Réponse inattendue (' + xhr.status + ')')); }
+    };
+    xhr.onerror = () => rej(new Error('Connexion impossible — vérifie ton réseau.'));
+    xhr.ontimeout = () => rej(new Error('Délai dépassé — réessaie.'));
+    const fd = new FormData();
+    fd.append('code', $('code').value.trim());
+    fd.append('meta', JSON.stringify({ n:it.nom, a:albumEffectif(), de:$('prenom').value.trim(), d:it.date || null }));
+    fd.append('photo', it.blob, it.nom);
+    xhr.send(fd);
+  });
 }
 async function envoyer(){
   if(etat.envoiEnCours) return;
   const lot = eligibles();
   if(!lot.length){ toast('Rien à envoyer'); return; }
-  if(!etat.storage || !etat.dossier){ toast('Connecte-toi et choisis un album'); return; }
-  if(!navigator.onLine){ toast('📴 Hors ligne'); return; }
+  if(!etat.codeOk){ toast('Entre d\'abord le code famille 🔑'); $('code').focus(); return; }
   etat.envoiEnCours = true;
   $('succes').hidden = true;
   $('ligneProgress').hidden = false;
-  const totalOctets = lot.reduce((s,it) => s + it.taille, 0);
+  let totalOctets = lot.reduce((s,it) => s + it.tailleFinale, 0);
   let envoyesOctets = 0, reussis = 0;
   const majGlobal = () => {
-    $('barreGlobale').style.width = Math.min(100, Math.round(envoyesOctets / totalOctets * 100)) + '%';
+    $('barreGlobale').style.width = Math.min(100, Math.round(envoyesOctets / Math.max(1,totalOctets) * 100)) + '%';
     $('octetsProgress').textContent = fmtTaille(Math.min(envoyesOctets, totalOctets)) + ' / ' + fmtTaille(totalOctets);
   };
   majGlobal(); majBouton();
@@ -684,25 +647,26 @@ async function envoyer(){
   async function ouvrier(){
     while(file.length){
       const it = file.shift();
-      it.statut = 'envoi'; it.progres = 0; it.message = ''; majCarte(it);
+      it.statut = 'prepa'; it.progres = 0; it.message = ''; majCarte(it);
+      let dernier = 0;
       try{
-        const buf = new Uint8Array(await it.fichier.arrayBuffer());
-        const tache = lancerUpload(it.nom, it.taille, buf);
-        let dernier = 0;
-        if(tache.on) tache.on('progress', p => {
-          const l = (p && (p.bytesLoaded ?? p.loaded)) ?? (typeof p === 'number' ? p : 0);
-          it.progres = Math.min(1, l / it.taille);
+        await preparer(it);
+        if(it.tailleFinale !== it.fichier.size){
+          totalOctets += it.tailleFinale - it.fichier.size;
+        }
+        it.statut = 'envoi'; majCarte(it); majGlobal();
+        await envoyerFichier(it, l => {
+          it.progres = Math.min(1, l / it.tailleFinale);
           envoyesOctets += Math.max(0, l - dernier); dernier = l;
           majCarte(it); majGlobal();
         });
-        const fin = tache.complete ?? new Promise((res, rej) => { tache.on('complete', res); tache.on('error', rej); });
-        await avecTimeout(fin, 10 * 60 * 1000, 'Envoi trop long — MEGA ne répond pas');
         it.statut = 'fini'; it.progres = 1; reussis++;
-        envoyesOctets += Math.max(0, it.taille - dernier);
-        etat.nomsDistants.add(it.nom.toLowerCase());
+        envoyesOctets += Math.max(0, it.tailleFinale - dernier);
+        etat.nomsGalerie.add(it.nom.toLowerCase());
       }catch(e){
-        it.statut = 'erreur'; it.message = msgErreur(e);
-        envoyesOctets += Math.max(0, it.taille * it.progres - 0); // progression partielle déjà comptée
+        it.statut = 'erreur';
+        it.message = String((e && e.message) || e);
+        if(/code/i.test(it.message)){ etat.codeOk = false; majChipCode(); }
       }
       majCarte(it); majGlobal();
     }
@@ -724,8 +688,8 @@ $('reessayerTout').onclick = reessayerTout;
 
 // ---------- Succès ----------
 function afficherSucces(n){
-  const album = etat.dossier ? (cheminDossier(etat.dossier) || etat.dossier.name || 'ton Cloud') : '';
-  $('succesTexte').textContent = `Merci ! ${n} photo${n>1?'s':''} envoyée${n>1?'s':''} dans « ${album} ». Elles apparaîtront dans la galerie après la prochaine synchro (toutes les 6 h).`;
+  const prenom = $('prenom').value.trim();
+  $('succesTexte').textContent = `Merci ${prenom || ''} ! ${n} photo${n>1?'s':''} envoyée${n>1?'s':''} dans « ${albumEffectif()} ». Elles apparaîtront dans la galerie à la prochaine synchro (toutes les 6 h). 💛`;
   $('succes').hidden = false;
   $('succes').scrollIntoView({ behavior:'smooth', block:'nearest' });
 }
@@ -757,8 +721,8 @@ function confettis(){
 // ---------- Étapes ----------
 function majEtapes(){
   const fait = (el, ok, n) => { el.classList.toggle('fait', ok); el.textContent = ok ? '✓' : n; };
-  fait($('num1'), !!etat.storage, '1');
-  fait($('num2'), !!etat.dossier, '2');
+  fait($('num1'), etat.codeOk, '1');
+  fait($('num2'), !!($('album').value.trim() || $('prenom').value.trim()), '2');
   fait($('num3'), etat.items.length > 0, '3');
 }
 
@@ -774,16 +738,14 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
 
 // ---------- Init ----------
 (async function init(){
-  appliquerTheme(); majReseau(); majHauteurBarre(); majEtapes(); rendreFile(); majBouton();
-  const ok = await attendreMega();
-  if(!ok){
-    $('errLib').hidden = false;
-    $('btnLogin').disabled = true;
-    return;
-  }
-  const email = ls.get('mp_email');
-  if(email) $('email').value = email;
-  await restaurerSession();
+  appliquerTheme(); majReseau(); majHauteurBarre(); rendreFile(); majAlbumApercu(); majChipCode(); majBouton();
+  if(!CONFIGURE){ $('errConfig').hidden = false; }
+  const code = ls.get('mp_code'); if(code) $('code').value = code;
+  const prenom = ls.get('mp_prenom'); if(prenom) $('prenom').value = prenom;
+  const album = ls.get('mp_album'); if(album) $('album').value = album;
+  majAlbumApercu();
+  chargerGalerie();
+  if(CONFIGURE && code) await verifierCode(true);
 })();
 </script>
 </body>
