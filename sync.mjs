@@ -3,7 +3,7 @@ import { File } from 'megajs';
 import sharp from 'sharp';
 import fs from 'node:fs';
 
-const LIEN = process.env.MEGA_LINK;
+const LIEN = (process.env.MEGA_LINK || '').replace('/collection/', '/folder/');
 if (!LIEN) { console.error("❌ Secret MEGA_LINK manquant"); process.exit(1); }
 
 const json = fs.existsSync('photos.json')
