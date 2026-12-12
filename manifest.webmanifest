@@ -17,6 +17,7 @@
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
+    { "name": "Envoyer des photos", "url": "./envoyer.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Photo au hasard", "url": "./?aleatoire=1", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Souvenirs du jour", "url": "./?souvenirs=1", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
