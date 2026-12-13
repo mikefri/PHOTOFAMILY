@@ -44,7 +44,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          attendus=$(jq -r '.photos[] | .h + .e' photos.json | sort)
+                    attendus=$(jq -r '.photos[] | select(.h) | .h + .e' photos.json | sort)
           gh release view photos --json assets -q '.assets[].name' | sort | while read -r nom; do
             if ! printf '%s\n' "$attendus" | grep -Fxq "$nom"; then
               echo "🗑 Suppression de l'asset orphelin : $nom"
