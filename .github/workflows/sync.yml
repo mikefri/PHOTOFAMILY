@@ -1,45 +1,87 @@
-name: Sync photos MEGA
+name: Sync photos (MEGA + famille)
+
 on:
-  workflow_dispatch:
-    inputs:
-      refresh:
-        description: "Tout re-télécharger (recalcul des dates EXIF)"
-        type: boolean
-        default: false
+  workflow_dispatch:          # bouton manuel "Run workflow"
   schedule:
-    - cron: '0 5 * * *'   # tous les jours à 5h UTC
+    - cron: '0 */6 * * *'     # toutes les 6 heures (les envois famille arrivent vite)
+
 permissions:
   contents: write
+
 concurrency:
   group: sync-photos
   cancel-in-progress: false
+
 jobs:
   sync:
+    name: Synchroniser MEGA + envois famille
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20 }
-      - run: npm init -y && npm i megajs sharp exifr
-      - run: node sync.mjs
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Installer Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Installer les dépendances (megajs, sharp, exifr)
+        run: npm init -y && npm i megajs sharp exifr
+
+      - name: Synchroniser MEGA + envois famille
+        run: node sync.mjs
         env:
-          MEGA_LINK: ${{ secrets.MEGA_LINK }}
-          REFRESH: ${{ inputs.refresh }}
-      - name: Publier les photos complètes (Release)
+          MEGA_LINK: ${{ secrets.MEGA_LINK }}   # facultatif depuis la v4
+
+      - name: Publier les photos complètes (Release GitHub)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view photos >/dev/null 2>&1 || gh release create photos --title "Photos" --notes "Stockage des photos MyPhoto"
-          if [ -n "$(ls -A dist 2>/dev/null)" ]; then gh release upload photos dist/* --clobber; fi
-          if [ -s supprimes.txt ]; then
-            while IFS= read -r asset; do
-              [ -n "$asset" ] && gh release delete-asset photos "$asset" --yes || true
-            done < supprimes.txt
+          gh release view photos >/dev/null 2>&1 || \
+            gh release create photos --title "Photos" --notes "Stockage des photos MyPhoto"
+          if [ -n "$(ls -A dist 2>/dev/null)" ]; then
+            gh release upload photos dist/* --clobber
           fi
-      - name: Enregistrer la galerie
+
+      - name: Nettoyer les assets orphelins de la Release
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          attendus=$(jq -r '.photos[] | select(.h) | .h + .e' photos.json | sort)
+          gh release view photos --json assets -q '.assets[].name' | sort | while read -r nom; do
+            if ! printf '%s\n' "$attendus" | grep -Fxq "$nom"; then
+              echo "🗑 Suppression de l'asset orphelin : $nom"
+              gh release delete-asset photos "$nom" --yes
+            fi
+          done
+
+      - name: Générer les icônes PWA depuis icon.svg
+        run: |
+          if [ -f icon.svg ]; then
+            node --input-type=module -e "
+            import sharp from 'sharp';
+            import fs from 'node:fs';
+            fs.mkdirSync('icons', { recursive: true });
+            const svg = fs.readFileSync('icon.svg');
+            await sharp(svg).resize(192, 192).png().toFile('icons/icon-192.png');
+            await sharp(svg).resize(512, 512).png().toFile('icons/icon-512.png');
+            await sharp(svg).resize(180, 180).png().toFile('icons/apple-touch-icon.png');
+            console.log('🎨 Icônes PWA générées');
+            "
+          else
+            echo "ℹ️ icon.svg absent — icônes non régénérées"
+          fi
+
+      - name: Enregistrer la galerie (commit + push)
         run: |
           git config user.name "myphoto-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add -A photos.json thumbs
+          mkdir -p uploads
+          git add -A photos.json thumbs icons uploads
           git commit -m "Sync photos" || echo "Rien de nouveau"
-          git push
+          git pull --rebase --autostash origin main || true
+          git push || (git pull --rebase --autostash origin main && git push)
