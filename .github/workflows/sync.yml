@@ -1,4 +1,4 @@
-name: Sync photos MEGA
+name: Sync photos (MEGA + famille)
 
 on:
   workflow_dispatch:          # bouton manuel "Run workflow"
@@ -14,18 +14,21 @@ concurrency:
 
 jobs:
   sync:
+    name: Synchroniser MEGA + envois famille
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: Installer Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: Installer les dépendances
+      - name: Installer les dépendances (megajs, sharp, exifr)
         run: npm init -y && npm i megajs sharp exifr
 
       - name: Synchroniser MEGA + envois famille
@@ -33,18 +36,22 @@ jobs:
         env:
           MEGA_LINK: ${{ secrets.MEGA_LINK }}   # facultatif depuis la v4
 
-      - name: Publier les photos complètes (Release)
+      - name: Publier les photos complètes (Release GitHub)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view photos >/dev/null 2>&1 || gh release create photos --title "Photos" --notes "Stockage des photos MyPhoto"
-          if [ -n "$(ls -A dist 2>/dev/null)" ]; then gh release upload photos dist/* --clobber; fi
+          gh release view photos >/dev/null 2>&1 || \
+            gh release create photos --title "Photos" --notes "Stockage des photos MyPhoto"
+          if [ -n "$(ls -A dist 2>/dev/null)" ]; then
+            gh release upload photos dist/* --clobber
+          fi
 
       - name: Nettoyer les assets orphelins de la Release
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-                    attendus=$(jq -r '.photos[] | select(.h) | .h + .e' photos.json | sort)
+          attendus=$(jq -r '.photos[] | select(.h) | .h + .e' photos.json | sort)
           gh release view photos --json assets -q '.assets[].name' | sort | while read -r nom; do
             if ! printf '%s\n' "$attendus" | grep -Fxq "$nom"; then
               echo "🗑 Suppression de l'asset orphelin : $nom"
@@ -52,7 +59,7 @@ jobs:
             fi
           done
 
-      - name: Générer les icônes PWA
+      - name: Générer les icônes PWA depuis icon.svg
         run: |
           if [ -f icon.svg ]; then
             node --input-type=module -e "
@@ -69,11 +76,11 @@ jobs:
             echo "ℹ️ icon.svg absent — icônes non régénérées"
           fi
 
-      - name: Enregistrer la galerie
+      - name: Enregistrer la galerie (commit + push)
         run: |
           git config user.name "myphoto-bot"
           git config user.email "actions@users.noreply.github.com"
-          mkdir -p uploads                      # ← corrige le "pathspec 'uploads' did not match"
+          mkdir -p uploads
           git add -A photos.json thumbs icons uploads
           git commit -m "Sync photos" || echo "Rien de nouveau"
           git pull --rebase --autostash origin main || true
